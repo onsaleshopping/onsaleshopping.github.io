@@ -1,0 +1,42 @@
+# Collects the latest deals every hour and publishes the website to GitHub Pages.
+name: Publish site
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python tests/test_collector.py
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Load the deals already online, to remember when each was first seen
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          curl -fsSL --max-time 60 "$SITE/deals.json" -o Misc./deals.json || rm -f Misc./deals.json
+      - run: python Misc./collector.py
+      - run: cp Misc./deals.json "Mockup Websites/deals.json"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: Mockup Websites
+      - id: deploy
+        uses: actions/deploy-pages@v5
