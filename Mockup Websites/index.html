@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>On Sale Shopping: workout gear deals</title>
+<meta name="description" content="Workout gear that is marked down right now, from many activewear brands in one place.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111214">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="On Sale">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Black, white and grey, with one red accent kept for sale signals: the bib strip, the sale price and the chosen category. */
+:root { --track:#111214; --on-track:#fff; --accent:#e4002b; --ink:#111214; --soft:#5c5f66; --line:#dcdde0; --page:#fff; --card:#fff;
+  --bib:var(--accent); --price:var(--accent); --pic:#f0f0f1;
+  --sport:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:17px/1.4 Barlow,"Avenir Next","Segoe UI",system-ui,sans-serif; }
+.wrap { max-width:1360px; margin:0 auto; }
+header { position:relative; overflow:hidden; background:var(--track); color:var(--on-track); padding:calc(40px + env(safe-area-inset-top)) 24px 36px; }
+.lanes { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.lanes path { fill:none; stroke:var(--on-track); stroke-width:3; opacity:.5; }
+header .wrap { position:relative; }
+h1 { margin:0; font:italic 800 clamp(52px,9vw,118px)/.86 var(--sport); text-transform:uppercase; letter-spacing:-.015em; }
+#status { margin:16px 0 24px; font-weight:500; }
+.start { display:flex; flex-wrap:wrap; gap:12px; }
+input,select,button { font:inherit; color:inherit; }
+#q { flex:1 1 280px; max-width:460px; min-width:0; height:52px; padding:0 16px; border:0; border-radius:4px; background:#fff; color:var(--ink); }
+#genders { display:flex; background:var(--ink); border-radius:4px; padding:4px; }
+#genders button { height:44px; padding:0 18px; border:0; border-radius:3px; background:none; color:#fff; font:700 21px/1 var(--sport); cursor:pointer; }
+#genders button[aria-pressed=true] { background:#fff; color:var(--ink); }
+:focus-visible { outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 7px var(--ink); }
+nav { background:var(--ink); color:#fff; }
+#cats { display:flex; overflow-x:auto; padding:0 12px; scrollbar-width:none; }
+#cats::-webkit-scrollbar { display:none; }
+#cats button { flex:none; height:56px; padding:0 13px; border:0; border-bottom:5px solid transparent; border-top:5px solid transparent; background:none; font:700 20px/1 var(--sport); cursor:pointer; }
+#cats button:hover { border-bottom-color:#8a8d94; }
+#cats button[aria-pressed=true] { border-bottom-color:var(--accent); }
+#cats :focus-visible { outline-offset:-6px; box-shadow:none; }
+main { padding:18px 24px 60px; }
+.filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:20px; }
+#count { margin:0 auto 0 0; font:700 26px/1.1 var(--sport); }
+select,.plain { height:44px; padding:0 12px; border:1px solid var(--line); border-radius:4px; background:#fff; max-width:200px; }
+.plain { cursor:pointer; }
+#grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:28px 18px; }
+.deal { display:flex; flex-direction:column; color:inherit; text-decoration:none; background:var(--card); border-radius:4px; }
+.pic { position:relative; aspect-ratio:4/5; background:var(--pic); }
+.pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; border-radius:4px 4px 0 0; }
+.deal:hover .name { text-decoration:underline; text-underline-offset:3px; }
+/* The discount is a race bib: colored strip, safety-pin holes, big number. */
+.off { position:absolute; left:12px; bottom:-14px; min-width:92px; padding:13px 14px 5px; text-align:center; color:var(--ink);
+  font:800 italic 42px/.95 var(--sport); border-radius:3px; box-shadow:0 2px 6px #0004;
+  background:
+    radial-gradient(circle 2.5px at 7px 5px,#fff 95%,#0000), radial-gradient(circle 2.5px at calc(100% - 7px) 5px,#fff 95%,#0000),
+    linear-gradient(var(--bib) 10px,#fff 10px); }
+.info { padding:24px 14px 16px; display:flex; flex-direction:column; gap:3px; flex:1; }
+.store,.sizes { color:var(--soft); font-size:15px; }
+.name { font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
+.price { margin-top:4px; font:700 28px/1.1 var(--sport); color:var(--price); }
+.price s { color:var(--soft); font-size:20px; font-weight:600; margin-left:8px; }
+#more { display:block; max-width:none; margin:36px auto 0; padding:0 32px; height:52px; border:0; background:var(--ink); color:#fff; font:700 22px/1 var(--sport); }
+[hidden] { display:none !important; }
+footer { border-top:1px solid var(--line); padding:20px 24px calc(40px + env(safe-area-inset-bottom)); color:var(--soft); font-size:15px; }
+@media (max-width:640px) {
+  header { padding:calc(26px + env(safe-area-inset-top)) 14px 22px; }
+  .lanes { left:auto; right:-70px; width:270px; height:150px; }
+  main,footer { padding-left:14px; padding-right:14px; }
+  #genders { width:100%; } #genders button { flex:1; padding:0; }
+  #cats { padding:0 4px; }
+  .filters { display:grid; grid-template-columns:1fr 1fr; }
+  #count { grid-column:1/-1; }
+  .filters select,.filters .plain { width:100%; max-width:none; }
+  #grid { grid-template-columns:1fr 1fr; gap:16px 10px; }
+  .off { left:8px; min-width:74px; font-size:32px; padding:13px 10px 4px; }
+  .info { padding:22px 10px 14px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <svg class="lanes" viewBox="0 0 1200 400" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <path d="M620 -20C900 60 1010 220 1020 420"/><path d="M720 -20C970 60 1070 220 1080 420"/>
+    <path d="M820 -20C1040 60 1130 220 1140 420"/><path d="M920 -20C1110 60 1190 220 1200 420"/>
+  </svg>
+  <div class="wrap">
+    <h1>On Sale <br>Shopping</h1>
+    <p id="status" role="status">Loading workout gear deals…</p>
+    <div class="start">
+      <div id="genders" role="group" aria-label="Who it’s for"></div>
+      <input id="q" type="search" placeholder="Search leggings, lifting belts, a brand…" aria-label="Search deals">
+    </div>
+  </div>
+</header>
+<nav aria-label="Categories"><div class="wrap" id="cats"></div></nav>
+<main class="wrap">
+  <select id="gender" hidden></select><select id="category" hidden></select>
+  <div class="filters">
+    <p id="count" aria-live="polite"></p>
+    <select id="size" aria-label="Size"></select>
+    <select id="store" aria-label="Brand"></select>
+    <select id="percent" aria-label="Minimum discount">
+      <option value="">Any discount</option><option value="20">20% off or more</option><option value="30">30% off or more</option>
+      <option value="50">50% off or more</option><option value="70">70% off or more</option>
+    </select>
+    <select id="max" aria-label="Maximum price">
+      <option value="">Any price</option><option value="25">Under $25</option><option value="50">Under $50</option>
+      <option value="100">Under $100</option><option value="200">Under $200</option>
+    </select>
+    <select id="sort" aria-label="Sort by">
+      <option value="percent">Biggest discount</option><option value="new">Newest sales</option>
+      <option value="low">Lowest price</option><option value="saved">Most money saved</option>
+    </select>
+    <button id="clear" class="plain" type="button">Clear filters</button>
+  </div>
+  <div id="grid"></div>
+  <button id="more" class="plain" type="button" hidden>Show more</button>
+</main>
+<footer><div class="wrap">Discounts compare each store’s own listed original price with its current price. Prices and stock can change, so check the store’s page before you buy.</div></footer>
+<script>
+const $ = id => document.getElementById(id);
+const PAGE = 60;
+const FILTERS = ["q", "gender", "category", "size", "store", "percent", "max", "sort"];
+const LISTS = { gender: "Everyone", category: "All gear", size: "Any size", store: "All brands" };
+const LETTERS = ["XXXS","XXS","XS","S","M","L","XL","2XL","3XL","4XL","5XL","6XL","One size"];
+const money = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
+let data = { deals: [], stores: [], updated: 0 }, shown = PAGE, matches = [];
+
+// Deal text comes from other websites, so it is only ever added as text, never as HTML.
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function passes(d, skip) {
+  const v = id => id === skip ? "" : $(id).value;
+  const words = v("q").toLowerCase().split(/\s+/).filter(Boolean);
+  const text = `${d.title} ${d.store} ${d.category} ${d.color}`.toLowerCase();
+  const g = v("gender");
+  return words.every(w => text.includes(w))
+    && (!g || d.gender === g || (d.gender === "Unisex" && g !== "Kids"))
+    && (!v("category") || d.category === v("category"))
+    && (!v("size") || d.sizes.includes(v("size")))
+    && (!v("store") || d.store === v("store"))
+    && (!v("percent") || d.percent >= +v("percent"))
+    && (!v("max") || d.price < +v("max"));
+}
+
+function sizeOrder(a, b) {
+  const rank = s => { const i = LETTERS.indexOf(s); return i >= 0 ? i : 100 + (parseFloat(s) || 900); };
+  return rank(a) - rank(b) || a.localeCompare(b);
+}
+
+function fillLists() {
+  for (const id in LISTS) {
+    const box = $(id), chosen = box.value, counts = new Map();
+    for (const d of data.deals) if (passes(d, id))
+      for (const v of id === "size" ? d.sizes : id === "gender" && d.gender === "Unisex" ? ["Men", "Women"] : [d[id]]) counts.set(v, (counts.get(v) || 0) + 1);
+    if (chosen && !counts.has(chosen)) counts.set(chosen, 0);
+    const names = [...counts.keys()].sort(id === "size" ? sizeOrder : undefined);
+    box.replaceChildren(new Option(LISTS[id], ""), ...names.map(n => new Option(`${n} (${counts.get(n)})`, n)));
+    box.value = chosen;
+  }
+  drawButtons("gender", $("genders"), ["", "Women", "Men", "Kids"]);
+  const cats = [...$("category").options].map(o => o.value);
+  drawButtons("category", $("cats"), cats.filter(c => c !== "Other").concat(cats.includes("Other") ? "Other" : []));
+}
+
+// Gender and category are shown as buttons; a hidden select keeps the chosen value.
+function drawButtons(id, box, values) {
+  const focused = box.contains(document.activeElement) ? document.activeElement.value : null;
+  box.replaceChildren(...values.map(v => {
+    const b = el("button", "", v || LISTS[id]);
+    b.type = "button"; b.value = v;
+    b.setAttribute("aria-pressed", String($(id).value === v));
+    b.onclick = () => {
+      if (v && ![...$(id).options].some(o => o.value === v)) $(id).add(new Option(v, v));
+      $(id).value = v; update();
+    };
+    return b;
+  }));
+  const on = box.querySelector("[aria-pressed=true]");
+  if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+  if (focused !== null) [...box.children].find(b => b.value === focused)?.focus();
+}
+
+function card(d) {
+  const a = el("a", "deal");
+  a.href = d.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+  const pic = el("div", "pic");
+  if (d.image) {
+    const img = el("img");
+    img.loading = "lazy"; img.alt = "";
+    img.src = d.image + (d.image.includes("?") ? "&" : "?") + "width=500";
+    img.onerror = () => img.remove();
+    pic.append(img);
+  }
+  pic.append(el("span", "off", "-" + d.percent + "%"));
+  const info = el("div", "info"), price = el("div", "price", money(d.price));
+  const was = el("s", "", money(d.was));
+  was.setAttribute("aria-label", "originally " + money(d.was));
+  price.append(was);
+  info.append(el("div", "store", d.store), el("div", "name", d.title), price);
+  if (d.sizes.length) info.append(el("div", "sizes",
+    "Sizes: " + d.sizes.slice(0, 7).join(", ") + (d.sizes.length > 7 ? ` +${d.sizes.length - 7} more` : "")));
+  a.append(pic, info);
+  return a;
+}
+
+function draw() {
+  $("grid").replaceChildren(...matches.slice(0, shown).map(card));
+  $("more").hidden = shown >= matches.length;
+}
+
+function update() {
+  fillLists();
+  const by = { percent: (a, b) => b.percent - a.percent, new: (a, b) => b.firstSeen - a.firstSeen || b.percent - a.percent,
+    low: (a, b) => a.price - b.price, saved: (a, b) => (b.was - b.price) - (a.was - a.price) };
+  matches = data.deals.filter(d => passes(d)).sort(by[$("sort").value]);
+  shown = PAGE;
+  $("count").textContent = matches.length ? `${matches.length.toLocaleString()} items on sale`
+    : data.deals.length ? "Nothing matches those filters. Try clearing one." : "";
+  draw();
+  const p = new URLSearchParams();
+  for (const id of FILTERS) if ($(id).value && !(id === "sort" && $(id).value === "percent")) p.set(id, $(id).value);
+  history.replaceState(null, "", p.toString() ? "?" + p : location.pathname);
+}
+
+async function load() {
+  try {
+    const res = await fetch("deals.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    const next = await res.json();
+    if (!next.updated) {
+      $("status").textContent = "Checking stores for the first time. This takes about a minute…";
+      return setTimeout(load, 4000);
+    }
+    if (next.updated !== data.updated) {
+      const first = !data.updated;
+      data = next;
+      if (first) {
+        const p = new URLSearchParams(location.search);
+        for (const id of FILTERS) if (p.get(id)) {
+          if (LISTS[id]) $(id).add(new Option(p.get(id), p.get(id)));
+          $(id).value = p.get(id);
+        }
+        if (!$("sort").value) $("sort").value = "percent";
+      }
+      if (first || scrollY < 200) update();
+    }
+    const stores = data.stores.filter(s => s.deals).length;
+    const time = new Date(data.updated * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+    $("status").textContent = `${data.deals.length.toLocaleString()} workout gear deals from ${stores} brands. Last checked ${time}.`;
+  } catch (e) {
+    $("status").textContent = "Could not load deals. Please refresh the page in a minute.";
+  }
+  setTimeout(load, 300000);
+}
+
+for (const id of FILTERS) $(id).addEventListener(id === "q" ? "input" : "change", update);
+$("more").onclick = () => {
+  const from = shown; shown += PAGE;
+  $("grid").append(...matches.slice(from, shown).map(card));
+  $("more").hidden = shown >= matches.length;
+};
+$("clear").onclick = () => { for (const id of FILTERS) $(id).value = id === "sort" ? "percent" : ""; update(); };
+load();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
