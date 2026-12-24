@@ -49,6 +49,28 @@ main { padding:18px 24px 60px; }
 #count { margin:0 auto 0 0; font:700 26px/1.1 var(--sport); }
 select,.plain { height:44px; padding:0 12px; border:1px solid var(--line); border-radius:4px; background:#fff; max-width:200px; }
 .plain { cursor:pointer; }
+#brands { position:relative; }
+#brandsum { display:flex; align-items:center; gap:8px; list-style:none; white-space:nowrap; }
+#brandsum::-webkit-details-marker { display:none; }
+#brandsum::after { content:""; border:5px solid transparent; border-top-color:currentColor; border-bottom:0; }
+#brandlist { position:absolute; z-index:5; top:50px; right:0; width:min(300px,calc(100vw - 28px)); max-height:min(420px,60vh); overflow:auto;
+  padding:6px; background:#fff; border:1px solid #8a8d94; border-radius:4px; box-shadow:0 8px 24px #0003; }
+#brandlist label { display:flex; align-items:center; gap:10px; min-height:40px; padding:0 8px; border-radius:3px; cursor:pointer; }
+#brandlist label:hover { background:#f0f0f1; }
+#brandlist input { width:18px; height:18px; margin:0; accent-color:var(--ink); }
+#brandlist small { margin-left:auto; color:var(--soft); font-size:15px; }
+#chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:-6px 0 20px; }
+#chips:empty { display:none; }
+.chip { height:38px; padding:0 12px; border:0; border-radius:4px; background:#e9e9eb; font-weight:600; cursor:pointer; }
+.chip::after { content:"✕"; margin-left:9px; font-size:13px; }
+.chip:hover { background:#dcdde0; }
+#clear { height:38px; padding:0 6px; border:0; background:none; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+#sizes { display:grid; gap:10px; margin-bottom:18px; }
+.sizerow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.sizerow h2 { flex:none; width:150px; margin:0; font:700 20px/1 var(--sport); }
+.sizerow button { min-width:48px; height:44px; padding:0 10px; border:1px solid #8a8d94; border-radius:4px; background:#fff; font-weight:600; cursor:pointer; }
+.sizerow button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
+#moresizes { justify-self:start; max-width:none; }
 #grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:28px 18px; }
 .deal { display:flex; flex-direction:column; color:inherit; text-decoration:none; background:var(--card); border-radius:4px; }
 .pic { position:relative; aspect-ratio:4/5; background:var(--pic); }
@@ -74,9 +96,12 @@ footer { border-top:1px solid var(--line); padding:20px 24px calc(40px + env(saf
   main,footer { padding-left:14px; padding-right:14px; }
   #genders { width:100%; } #genders button { flex:1; padding:0; }
   #cats { padding:0 4px; }
+  .sizerow h2 { width:100%; }
   .filters { display:grid; grid-template-columns:1fr 1fr; }
   #count { grid-column:1/-1; }
   .filters select,.filters .plain { width:100%; max-width:none; }
+  #brandsum { justify-content:space-between; }
+  #brandlist { right:auto; left:0; }
   #grid { grid-template-columns:1fr 1fr; gap:16px 10px; }
   .off { left:8px; min-width:74px; font-size:32px; padding:13px 10px 4px; }
   .info { padding:22px 10px 14px; }
@@ -101,10 +126,10 @@ footer { border-top:1px solid var(--line); padding:20px 24px calc(40px + env(saf
 <nav aria-label="Categories"><div class="wrap" id="cats"></div></nav>
 <main class="wrap">
   <select id="gender" hidden></select><select id="category" hidden></select>
+  <div id="sizes"></div>
   <div class="filters">
-    <p id="count" aria-live="polite"></p>
-    <select id="size" aria-label="Size"></select>
-    <select id="store" aria-label="Brand"></select>
+    <p id="count" aria-live="polite" tabindex="-1"></p>
+    <details id="brands"><summary class="plain" id="brandsum">All brands</summary><div id="brandlist" role="group" aria-label="Brands"></div></details>
     <select id="percent" aria-label="Minimum discount">
       <option value="">Any discount</option><option value="20">20% off or more</option><option value="30">30% off or more</option>
       <option value="50">50% off or more</option><option value="70">70% off or more</option>
@@ -117,8 +142,8 @@ footer { border-top:1px solid var(--line); padding:20px 24px calc(40px + env(saf
       <option value="percent">Biggest discount</option><option value="new">Newest sales</option>
       <option value="low">Lowest price</option><option value="saved">Most money saved</option>
     </select>
-    <button id="clear" class="plain" type="button">Clear filters</button>
   </div>
+  <div id="chips" role="group" aria-label="Filters in use"></div>
   <div id="grid"></div>
   <button id="more" class="plain" type="button" hidden>Show more</button>
 </main>
@@ -126,9 +151,13 @@ footer { border-top:1px solid var(--line); padding:20px 24px calc(40px + env(saf
 <script>
 const $ = id => document.getElementById(id);
 const PAGE = 60;
-const FILTERS = ["q", "gender", "category", "size", "store", "percent", "max", "sort"];
-const LISTS = { gender: "Everyone", category: "All gear", size: "Any size", store: "All brands" };
-const LETTERS = ["XXXS","XXS","XS","S","M","L","XL","2XL","3XL","4XL","5XL","6XL","One size"];
+const FILTERS = ["q", "gender", "category", "percent", "max", "sort"];
+const LISTS = { gender: "Everyone", category: "All gear" };
+const LETTERS = ["XXXS","XXS","XS","S","M","L","XL","2XL","3XL","4XL","5XL","6XL","1X","2X","3X","4X","5X","6X","One size"];
+// Sizes are grouped by kind, because a shoe 8 and a pants 8 are different things. A chosen size is "group:label", like "c:M".
+const GROUPS = { c: "Clothing", s: "Shoes", w: "Waist & number", b: "Bra", k: "Toddler" };
+const picked = new Set(), brands = new Set();
+let moreSizes = false;
 const money = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
 let data = { deals: [], stores: [], updated: 0 }, shown = PAGE, matches = [];
 
@@ -148,24 +177,117 @@ function passes(d, skip) {
   return words.every(w => text.includes(w))
     && (!g || d.gender === g || (d.gender === "Unisex" && g !== "Kids"))
     && (!v("category") || d.category === v("category"))
-    && (!v("size") || d.sizes.includes(v("size")))
-    && (!v("store") || d.store === v("store"))
+    && (skip === "size" || !picked.size || d.keys.some(k => picked.has(k)))
+    && (skip === "store" || !brands.size || brands.has(d.store))
     && (!v("percent") || d.percent >= +v("percent"))
     && (!v("max") || d.price < +v("max"));
 }
 
 function sizeOrder(a, b) {
-  const rank = s => { const i = LETTERS.indexOf(s); return i >= 0 ? i : 100 + (parseFloat(s) || 900); };
+  // "S/M" sits just after "S"; anything that is not a letter size goes by its number.
+  const rank = k => { const [a, b] = k.slice(2).split("/"), i = LETTERS.indexOf(a); return i >= 0 ? i + (b ? .5 : 0) : 100 + (isNaN(parseFloat(a)) ? 900 : parseFloat(a)); };
   return rank(a) - rank(b) || a.localeCompare(b);
+}
+
+// Works out which size buttons a deal belongs under. Odd sizes (mat lengths, sock ranges) get no button.
+function sizeKeys(d) {
+  const shoe = d.category === "Shoes" || d.sizes.some(s => /^\d+\.5/.test(s));
+  const keys = new Set();
+  for (const s of d.sizes) {
+    let m;
+    if (LETTERS.includes(s) || /^(XS|S|M|L|XL)\/(S|M|L|XL|2XL)$/.test(s) || /^[1-6]X\/[1-6]X$/.test(s)) keys.add("c:" + s);
+    else if (/^\dT$/.test(s)) keys.add("k:" + s);
+    else if (shoe && (m = s.match(/^(\d+(\.5)?)[A-E]?$/))) keys.add("s:" + m[1]);  // 7B and 7 share a button
+    else if (/^\d\d ?[A-H]/.test(s)) keys.add("b:" + s);
+    else if (!shoe && (m = s.match(/^(\d+(\/\d+)?)(" Waist)?$/))) keys.add("w:" + m[1]);
+  }
+  return [...keys];
+}
+
+// Size buttons: the kind of size most of the current items use is always open, the rest sit behind "More sizes".
+function drawSizes() {
+  const box = $("sizes"), focused = box.contains(document.activeElement) ? document.activeElement.value : null;
+  const counts = new Map(), totals = new Map();
+  for (const d of data.deals) if (passes(d, "size")) {
+    for (const k of d.keys) counts.set(k, (counts.get(k) || 0) + 1);
+    for (const g of new Set(d.keys.map(k => k[0]))) totals.set(g, (totals.get(g) || 0) + 1);
+  }
+  for (const k of picked) if (!counts.has(k)) counts.set(k, 0);
+  const groups = Object.keys(GROUPS).filter(g => [...counts.keys()].some(k => k[0] === g));
+  const main = groups.reduce((a, g) => (totals.get(g) || 0) > (totals.get(a) || 0) ? g : a, groups[0]);
+  const open = groups.filter(g => moreSizes || g === main || [...picked].some(k => k[0] === g));
+  const rows = open.map(g => {
+    const row = el("div", "sizerow");
+    row.setAttribute("role", "group"); row.setAttribute("aria-label", GROUPS[g] + " sizes");
+    row.append(el("h2", "", GROUPS[g] + " size"), ...[...counts.keys()].filter(k => k[0] === g).sort(sizeOrder).map(k => {
+      const b = el("button", "", k.slice(2));
+      b.type = "button"; b.value = k; b.title = counts.get(k).toLocaleString() + " on sale";
+      b.setAttribute("aria-pressed", String(picked.has(k)));
+      b.onclick = () => { picked.has(k) ? picked.delete(k) : picked.add(k); update(); };
+      return b;
+    }));
+    return row;
+  });
+  if (groups.length > 1 && (moreSizes || open.length < groups.length)) {
+    const rest = groups.filter(g => !open.includes(g)).map(g => GROUPS[g].toLowerCase()).join(", ");
+    const b = el("button", "plain", moreSizes ? "Fewer sizes" : "More sizes: " + rest);
+    b.id = "moresizes"; b.type = "button"; b.value = "more";
+    b.onclick = () => { moreSizes = !moreSizes; drawSizes(); };
+    rows.push(b);
+  }
+  box.replaceChildren(...rows);
+  if (focused !== null) [...box.querySelectorAll("button")].find(b => b.value === focused)?.focus();
+}
+
+// Brand checklist: tick as many as you like. It stays open while you tick.
+function drawBrands() {
+  const list = $("brandlist"), focused = list.contains(document.activeElement) ? document.activeElement.value : null;
+  const counts = new Map();
+  for (const d of data.deals) if (passes(d, "store")) counts.set(d.store, (counts.get(d.store) || 0) + 1);
+  for (const b of brands) if (!counts.has(b)) counts.set(b, 0);
+  list.replaceChildren(...[...counts.keys()].sort((a, b) => a.localeCompare(b)).map(name => {
+    const label = el("label"), box = el("input");
+    box.type = "checkbox"; box.value = name; box.checked = brands.has(name);
+    box.onchange = () => { box.checked ? brands.add(name) : brands.delete(name); update(); };
+    label.append(box, el("span", "", name), el("small", "", counts.get(name).toLocaleString()));
+    return label;
+  }));
+  $("brandsum").textContent = !brands.size ? "All brands" : brands.size === 1 ? [...brands][0] : brands.size + " brands";
+  if (focused !== null) [...list.querySelectorAll("input")].find(b => b.value === focused)?.focus();
+}
+
+// One removable tag for every filter in use, so it is always clear why the list is short.
+function drawChips() {
+  const box = $("chips"), at = [...box.children].indexOf(document.activeElement), chips = [];
+  const add = (text, off) => {
+    const b = el("button", "chip", text);
+    b.type = "button"; b.setAttribute("aria-label", "Remove filter: " + text);
+    b.onclick = () => { off(); update(); };
+    chips.push(b);
+  };
+  const kinds = { c: "Size", s: "Shoe", w: "Waist", b: "Bra", k: "Toddler" };
+  if ($("q").value.trim()) add(`“${$("q").value.trim()}”`, () => $("q").value = "");
+  for (const id of ["gender", "category"]) if ($(id).value) add($(id).value, () => $(id).value = "");
+  for (const k of [...picked].sort(sizeOrder)) add(kinds[k[0]] + " " + k.slice(2), () => picked.delete(k));
+  for (const name of [...brands].sort()) add(name, () => brands.delete(name));
+  for (const id of ["percent", "max"]) if ($(id).value) add($(id).selectedOptions[0].text, () => $(id).value = "");
+  if (chips.length) {
+    const clear = el("button", "", "Clear all");
+    clear.id = "clear"; clear.type = "button";
+    clear.onclick = () => { picked.clear(); brands.clear(); for (const id of FILTERS) $(id).value = id === "sort" ? "percent" : ""; update(); };
+    chips.push(clear);
+  }
+  box.replaceChildren(...chips);
+  if (at >= 0) (chips[Math.min(at, chips.length - 2)] || $("count")).focus();
 }
 
 function fillLists() {
   for (const id in LISTS) {
     const box = $(id), chosen = box.value, counts = new Map();
     for (const d of data.deals) if (passes(d, id))
-      for (const v of id === "size" ? d.sizes : id === "gender" && d.gender === "Unisex" ? ["Men", "Women"] : [d[id]]) counts.set(v, (counts.get(v) || 0) + 1);
+      for (const v of id === "gender" && d.gender === "Unisex" ? ["Men", "Women"] : [d[id]]) counts.set(v, (counts.get(v) || 0) + 1);
     if (chosen && !counts.has(chosen)) counts.set(chosen, 0);
-    const names = [...counts.keys()].sort(id === "size" ? sizeOrder : undefined);
+    const names = [...counts.keys()].sort();
     box.replaceChildren(new Option(LISTS[id], ""), ...names.map(n => new Option(`${n} (${counts.get(n)})`, n)));
     box.value = chosen;
   }
@@ -222,6 +344,9 @@ function draw() {
 
 function update() {
   fillLists();
+  drawSizes();
+  drawBrands();
+  drawChips();
   const by = { percent: (a, b) => b.percent - a.percent, new: (a, b) => b.firstSeen - a.firstSeen || b.percent - a.percent,
     low: (a, b) => a.price - b.price, saved: (a, b) => (b.was - b.price) - (a.was - a.price) };
   matches = data.deals.filter(d => passes(d)).sort(by[$("sort").value]);
@@ -231,6 +356,8 @@ function update() {
   draw();
   const p = new URLSearchParams();
   for (const id of FILTERS) if ($(id).value && !(id === "sort" && $(id).value === "percent")) p.set(id, $(id).value);
+  if (picked.size) p.set("size", [...picked].join(","));
+  if (brands.size) p.set("store", [...brands].join(","));
   history.replaceState(null, "", p.toString() ? "?" + p : location.pathname);
 }
 
@@ -246,6 +373,7 @@ async function load() {
     if (next.updated !== data.updated) {
       const first = !data.updated;
       data = next;
+      for (const d of data.deals) d.keys = sizeKeys(d);
       if (first) {
         const p = new URLSearchParams(location.search);
         for (const id of FILTERS) if (p.get(id)) {
@@ -253,6 +381,9 @@ async function load() {
           $(id).value = p.get(id);
         }
         if (!$("sort").value) $("sort").value = "percent";
+        // An older link may say ?size=M, which means clothing size M.
+        for (const name of (p.get("store") || "").split(",").filter(Boolean)) brands.add(name);
+        for (const k of (p.get("size") || "").split(",").filter(Boolean)) picked.add(k[1] === ":" ? k : "c:" + k);
       }
       if (first || scrollY < 200) update();
     }
@@ -271,7 +402,8 @@ $("more").onclick = () => {
   $("grid").append(...matches.slice(from, shown).map(card));
   $("more").hidden = shown >= matches.length;
 };
-$("clear").onclick = () => { for (const id of FILTERS) $(id).value = id === "sort" ? "percent" : ""; update(); };
+document.addEventListener("click", e => { if (!$("brands").contains(e.target)) $("brands").open = false; });
+$("brands").addEventListener("keydown", e => { if (e.key === "Escape" && $("brands").open) { $("brands").open = false; $("brandsum").focus(); } });
 load();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
