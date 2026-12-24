@@ -25,6 +25,14 @@ class Deals(unittest.TestCase):
                   variant(1, "0", "50"), variant(1, "25", "50", available=False)):
             self.assertIsNone(c.deal_from_product(product(v), STORE))
 
+    def test_many_brand_shop_options(self):
+        shop = dict(STORE, brands=True, skip="sps|test")
+        v = variant(1, "20", "40")
+        self.assertEqual(c.deal_from_product(product(v, vendor="Varley"), shop)["title"], "Varley Cozy Hoodie")
+        self.assertEqual(c.deal_from_product(product(v, vendor="Cozy"), shop)["title"], "Cozy Hoodie")
+        self.assertIsNone(c.deal_from_product(product(v, title="SPS Test Hoodie"), shop))
+        self.assertEqual(c.deal_from_product(product(v, vendor="Varley"), STORE)["title"], "Cozy Hoodie")
+
     def test_best_discount_and_only_its_sizes(self):
         d = c.deal_from_product(product(
             variant(1, "40", "50", "S"), variant(2, "20", "60", "M", "Blue"),
@@ -61,7 +69,10 @@ class Deals(unittest.TestCase):
     def test_sizes(self):
         for raw, want in (("XS - 36", "XS"), ("2/XXS", "XXS"), ("US 6", "6"), ("S-30", "S"), ("Small", "S"),
                           ("M 8 / W 10", "M 8 / W 10"), ("Men's 8", "Men's 8"), ("32B", "32B"), ("8.5", "8.5"),
-                          ("XXL", "2XL"), ("2X-Large", "2XL"), ("OS", "One size")):
+                          ("XXL", "2XL"), ("2X-Large", "2XL"), ("OS", "One size"), ("XLARGE", "XL"), ("XSmall", "XS"),
+                          ("XXSmall", "XXS"), ("XXLarge", "2XL"), ("Extra-Large", "XL"), ("XXXXL", "4XL"), ("LG", "L"),
+                          ("SM/MD", "S/M"), ("OSFA", "One size"), ("2X", "2X"), ("One size", "One size"),
+                          ("Large", "L"), ("Long 79\" (200cm)", "Long 79\" (200cm)")):
             self.assertEqual(c.clean_size(raw), want, raw)
 
 
