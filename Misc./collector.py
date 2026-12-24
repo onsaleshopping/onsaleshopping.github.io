@@ -14,7 +14,7 @@ STORES_FILE = os.path.join(ROOT, "stores.json")
 DEALS_FILE = os.path.join(ROOT, "deals.json")
 USER_AGENT = "SaleFinderBot/0.1"
 PAGE_SIZE = 250
-MAX_PAGES = 12          # up to 3,000 products per store
+MAX_PAGES = 12          # up to 3,000 products per store, unless the store's line sets "pages"
 DELAY_SECONDS = 1.0     # pause between requests to the same store
 KEEP_STALE_SECONDS = 24 * 3600  # keep a failing store's last deals this long
 MAX_PERCENT = 95        # bigger "discounts" are nearly always data mistakes
@@ -38,7 +38,7 @@ NOT_WORKOUT = re.compile(
     r"\b(?:gift ?cards?|gift wrap|e-gift|free gift|bundles?|memberships?|stickers?|patch(?:es)?|flags?|keychains?|keyrings?|"
     r"candles?|blankets?|books?|shipping|insurance|donation|cleaning|cleaner|mat wash|detergent|insoles?|laces|"
     r"creatine|protein|pre-?workout|supplements?|phone case|iphone|jewelry|earrings?|necklaces?|bracelets?|sunglasses|"
-    r"planners?|testing product|makeup|carabiners?|jorts?|scrunchies?|hair|claw clips?|jeans?|denim|chinos?|trousers?|slacks|blazers?|cardigans?|sweaters?|cashmere|"
+    r"planners?|testing product|makeup|pendants?|meditation|cleansers?|moisturiz\w+|carabiners?|jorts?|scrunchies?|hair|claw clips?|jeans?|denim|chinos?|trousers?|slacks|blazers?|cardigans?|sweaters?|cashmere|"
     r"faux (?:leather|fur|shearling|suede)|leather|suede|satin|silk|corduroy|linen|flannels?|button[- ](?:ups?|downs?)|one[- ]piece|key chains?|dress shirts?|"
     r"coats?|trench|boots?|booties|sandals?|slides?|heels?|loafers?|slippers?|clogs?|mules?|ballet flats?|"
     r"sleep\w*|pajamas?|pyjamas?|robes?|lingerie|thongs?|briefs?|boxers?|underwear|panty|panties|"
@@ -125,6 +125,16 @@ WORDS = {"extra small": "XS", "x-small": "XS", "xx-small": "XXS", "small": "S", 
          "large": "L", "extra large": "XL", "x-large": "XL", "xx-large": "2XL", "xxl": "2XL", "xxxl": "3XL"}
 
 
+SHORT = {"xs": "XS", "sm": "S", "md": "M", "lg": "L", "xlg": "XL"}
+
+
+def x_size(count, letter):
+    """x_size(2, "L") is "2XL"; x_size(2, "S") is "XXS"."""
+    if letter == "L" and count > 1:
+        return "%dXL" % count
+    return "X" * count + letter
+
+
 def clean_size(raw):
     raw = str(raw).strip()
     low = raw.lower()
@@ -133,7 +143,16 @@ def clean_size(raw):
     big = re.match(r"^([2-6])\s*x[- ]?large$", low)
     if big:
         return big.group(1) + "XL"
-    if re.search(r"one ?size|^os$|^one$|^onesz$|^o/s$", low):
+    worded = re.match(r"^(x{0,5}|extra)[- ]?(small|large)$", low)  # XSmall, XXLARGE, Extra-Large
+    if worded:
+        return x_size(1 if worded.group(1) == "extra" else len(worded.group(1)), worded.group(2)[0].upper())
+    many = re.match(r"^(x{2,5})l$", low)  # XXXXL
+    if many:
+        return x_size(len(many.group(1)), "L")
+    parts = [part.strip() for part in low.split("/")]
+    if all(part in SHORT for part in parts):  # LG, SM/MD
+        return "/".join(SHORT[part] for part in parts)
+    if re.search(r"one ?size|^os$|^one$|^onesz$|^o/s$|^osf[am]$", low):
         return "One size"
     if not re.search(r"\b[mw]\s*\d", low):  # "M 8 / W 10" is a shoe size, not Medium
         found = LETTER.search(re.sub(r"['\u2019]s\b", "", raw))
@@ -154,6 +173,12 @@ def deal_from_product(product, store):
         return None
     if store.get("only") and not re.search(r"\b(?:%s)" % store["only"], title, re.I):
         return None
+    if store.get("skip") and re.search(r"\b(?:%s)\b" % store["skip"], title, re.I):
+        return None
+    # A shop that sells many brands often leaves the brand out of the product name.
+    vendor = (product.get("vendor") or "").strip()
+    if store.get("brands") and vendor and not title.lower().startswith(vendor.lower()):
+        title = "%s %s" % (vendor, title)
     if any("hidden on site" == t.lower() for t in tags):
         return None
 
@@ -225,7 +250,7 @@ def collect_store(store):
     if currency != "USD":
         raise StoreError("prices are in %s, not USD" % currency)
     deals, scanned, complete = {}, 0, False
-    for page in range(1, MAX_PAGES + 1):
+    for page in range(1, store.get("pages", MAX_PAGES) + 1):
         time.sleep(DELAY_SECONDS)
         url = "https://%s/products.json?limit=%d&page=%d" % (domain, PAGE_SIZE, page)
         products = json.loads(fetch(url))["products"]

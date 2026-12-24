@@ -12,6 +12,7 @@
   {"name": "BuffBunny", "domain": "www.buffbunny.com", "gender": "Women"},
   {"name": "Carbon38", "domain": "www.carbon38.com", "gender": "Women", "only": "bra|legging|short|skort|tank|tee|top|jacket|hoodie|pant|jogger|half zip|biker"},
   {"name": "CRZ Yoga", "domain": "www.crzyoga.com", "gender": "Women"},
+  {"name": "Evolve Fit Wear", "domain": "www.evolvefitwear.com", "gender": "Women", "brands": true},
   {"name": "Feetures", "domain": "www.feetures.com", "category": "Socks & Hats"},
   {"name": "Girlfriend Collective", "domain": "www.girlfriend.com", "gender": "Women"},
   {"name": "Gymreapers", "domain": "www.gymreapers.com"},
@@ -35,5 +36,6 @@
   {"name": "VIRUS", "domain": "www.virusintl.com"},
   {"name": "WOLACO", "domain": "www.wolaco.com"},
   {"name": "Year of Ours", "domain": "www.yearofours.com", "gender": "Women"},
+  {"name": "YogaOutlet", "domain": "www.yogaoutlet.com", "brands": true, "pages": 40, "skip": "sps\\w*|test|scrub|shampoo|decor|crystals?|oil|diffuser|publishing|masks?|masque|serum|ritual"},
   {"name": "YoungLA", "domain": "www.youngla.com"}
 ]
