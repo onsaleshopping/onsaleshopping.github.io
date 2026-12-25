@@ -81,6 +81,23 @@ class Deals(unittest.TestCase):
         self.assertEqual(c.gender_of("Boot", "Kid's Shoes", []), "Kids")
         self.assertEqual(c.gender_of("Tee", "", ["allbirds::gender => womens"]), "Women")
         self.assertEqual(c.gender_of("Tee", "", []), "Unisex")
+        self.assertEqual(c.gender_of("RecTrek Pant", "Pants", [], "Women", "m-rectrek-pant-bosc"), "Men")
+        self.assertEqual(c.gender_of("RecTrek Pant", "Pants", [], "Women", "w-rectrek-pant-black"), "Women")
+        self.assertEqual(c.gender_of("All Gender Tee | Women's Running Division", "", []), "Unisex")
+        self.assertEqual(c.gender_of("Staple Hoodie", "Unisex Tops", [], None, "womens-staple-hoodie"), "Women")
+        # tags that lean one way decide; a shared "Men's and Women's Deals" tag does not make an item for everyone
+        deals = ["Men's and Women's Deals", "Women's", "Women's Deals", "womens tops"]
+        self.assertEqual(c.gender_of("Pride Short Sleeve", "WTee", deals), "Women")
+        self.assertEqual(c.gender_of("Slash Short Sleeve", "", ["men", "men's", "men's outlet", "Women's"]), "Men")
+        self.assertEqual(c.gender_of("Crew Socks", "", ["Gender: Mens", "Gender: Unisex", "Gender: Womens"]), "Unisex")
+
+    def test_store_marks(self):
+        deal = lambda store=STORE, **extra: c.deal_from_product(product(variant(1, "20", "40"), **extra), store)
+        codes = dict(STORE, women=r"-w[a-z]\d{4}[a-z]-", men=r"-m[a-z]\d{4}[a-z]-")
+        self.assertEqual(deal(codes, handle="flex-short-wa7536b-black")["gender"], "Women")
+        self.assertEqual(deal(codes, handle="aero-jacket-mr7577a-midnight")["gender"], "Men")
+        self.assertEqual(deal(dict(STORE, clothes="Men"))["gender"], "Men")
+        self.assertEqual(deal(title="Tempo Biker Short Set")["gender"], "Women")
 
     def test_sizes(self):
         for raw, want in (("XS - 36", "XS"), ("2/XXS", "XXS"), ("US 6", "6"), ("S-30", "S"), ("Small", "S"),
