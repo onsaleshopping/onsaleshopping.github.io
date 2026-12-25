@@ -46,6 +46,10 @@ NOT_WORKOUT = re.compile(
 KIDS = re.compile(r"\b(kids?|boys?|girls|toddlers?|baby|infants?|youth)\b", re.I)
 WOMEN = re.compile(r"\b(womens?|ladies|gals|for her)\b", re.I)
 MEN = re.compile(r"\b(mens?|guys|for him)\b", re.I)
+# With no word saying who an item is for, these are still women's, so they stay out of the Men tab.
+WOMEN_CATEGORIES = ("Sports Bras", "Dresses & Onesies", "Leggings & Tights")
+WOMEN_ITEMS = re.compile(r"\b(skirts?|skorts?|booty|maternity|leotards?|bodysuits?|crop(?:ped)?)\b", re.I)
+NOT_CLOTHES = ("Shoes", "Socks & Hats", "Gym Gear & Bags", "Other")
 
 
 class StoreError(Exception):
@@ -99,8 +103,8 @@ def category_of(title, product_type, default=None):
     return default or "Other"
 
 
-def gender_of(title, product_type, tags, default=None):
-    for text in (title, product_type):
+def gender_of(title, product_type, tags, default=None, handle=""):
+    for text in (title, product_type, handle):  # the web address often says "womens-" when the name does not
         text = plain(text)
         if KIDS.search(text):
             return "Kids"
@@ -212,6 +216,15 @@ def deal_from_product(product, store):
                 if size not in sizes:
                     sizes.append(size)
 
+    category = category_of(title, kind, store.get("category"))
+    gender = gender_of(title, kind, tags, store.get("gender"), product["handle"])
+    if store.get("women") and re.search(store["women"], product["title"], re.I):
+        gender = "Women"  # a men's brand marking its women's line, like ASRV's "W072."
+    if gender == "Unisex" and (category in WOMEN_CATEGORIES or WOMEN_ITEMS.search(title)):
+        gender = "Women"
+    if gender == "Unisex" and store.get("clothes") and category not in NOT_CLOTHES:
+        gender = store["clothes"]  # a mostly-women's shop: unlabelled clothing is women's, mats and socks are for anyone
+
     images = product.get("images") or []
     image = (best.get("featured_image") or {}).get("src") or (images[0].get("src") if images else "")
     return {
@@ -226,8 +239,8 @@ def deal_from_product(product, store):
         "percent": int(best_pct),  # round down, never overstate
         "color": color or "",
         "sizes": sizes,
-        "category": category_of(title, kind, store.get("category")),
-        "gender": gender_of(title, kind, tags, store.get("gender")),
+        "category": category,
+        "gender": gender,
     }
 
 

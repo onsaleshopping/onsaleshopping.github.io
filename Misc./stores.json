@@ -5,7 +5,7 @@
   {"name": "Alphalete", "domain": "www.alphaleteathletics.com"},
   {"name": "Altra", "domain": "www.altrarunning.com", "category": "Shoes"},
   {"name": "APL", "domain": "www.athleticpropulsionlabs.com", "category": "Shoes"},
-  {"name": "ASRV", "domain": "www.asrv.com", "gender": "Men"},
+  {"name": "ASRV", "domain": "www.asrv.com", "gender": "Men", "women": "^W\\d+\\."},
   {"name": "Barbell Apparel", "domain": "www.barbellapparel.com"},
   {"name": "Beyond Yoga", "domain": "www.beyondyoga.com", "gender": "Women"},
   {"name": "Born Primitive", "domain": "www.bornprimitive.com"},
@@ -37,6 +37,6 @@
   {"name": "VIRUS", "domain": "www.virusintl.com"},
   {"name": "WOLACO", "domain": "www.wolaco.com"},
   {"name": "Year of Ours", "domain": "www.yearofours.com", "gender": "Women"},
-  {"name": "YogaOutlet", "domain": "www.yogaoutlet.com", "brands": true, "pages": 40, "skip": "sps\\w*|test|scrub|shampoo|decor|crystals?|oil|diffuser|publishing|masks?|masque|serum|ritual"},
+  {"name": "YogaOutlet", "domain": "www.yogaoutlet.com", "brands": true, "clothes": "Women", "pages": 40, "skip": "sps\\w*|test|scrub|shampoo|decor|crystals?|oil|diffuser|publishing|masks?|masque|serum|ritual"},
   {"name": "YoungLA", "domain": "www.youngla.com"}
 ]
