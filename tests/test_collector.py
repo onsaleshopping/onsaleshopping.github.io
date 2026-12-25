@@ -33,6 +33,22 @@ class Deals(unittest.TestCase):
         self.assertIsNone(c.deal_from_product(product(v, title="SPS Test Hoodie"), shop))
         self.assertEqual(c.deal_from_product(product(v, vendor="Varley"), STORE)["title"], "Cozy Hoodie")
 
+    def test_keeps_womens_items_out_of_mens(self):
+        v = variant(1, "20", "40")
+        deal = lambda store=STORE, **extra: c.deal_from_product(product(v, **extra), store)
+        self.assertEqual(deal()["gender"], "Unisex")
+        self.assertEqual(deal(title="Limitless Sports Bra")["gender"], "Women")
+        self.assertEqual(deal(title="Booty Short Set")["gender"], "Women")
+        self.assertEqual(deal(handle="womens-staple-hoodie")["gender"], "Women")
+        self.assertEqual(deal(handle="waffle-hoodie-all-gender")["gender"], "Unisex")
+        self.assertEqual(deal(title="Men's Run Tight")["gender"], "Men")
+        mens = dict(STORE, gender="Men", women=r"^W\d+\.")
+        self.assertEqual(deal(mens, title="W072. Pocket Legging")["gender"], "Women")
+        self.assertEqual(deal(mens, title="0747. Pocket Legging")["gender"], "Men")
+        shop = dict(STORE, clothes="Women")
+        self.assertEqual(deal(shop)["gender"], "Women")
+        self.assertEqual(deal(shop, title="Yoga Mat")["gender"], "Unisex")
+
     def test_best_discount_and_only_its_sizes(self):
         d = c.deal_from_product(product(
             variant(1, "40", "50", "S"), variant(2, "20", "60", "M", "Blue"),
