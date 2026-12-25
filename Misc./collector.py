@@ -46,9 +46,11 @@ NOT_WORKOUT = re.compile(
 KIDS = re.compile(r"\b(kids?|boys?|girls|toddlers?|baby|infants?|youth)\b", re.I)
 WOMEN = re.compile(r"\b(womens?|ladies|gals|for her)\b", re.I)
 MEN = re.compile(r"\b(mens?|guys|for him)\b", re.I)
+UNISEX = re.compile(r"\b(unisex|all[- ]gender|gender[- ]neutral)\b", re.I)
+HANDLE_CODE = re.compile(r"^([mw])-")
 # With no word saying who an item is for, these are still women's, so they stay out of the Men tab.
 WOMEN_CATEGORIES = ("Sports Bras", "Dresses & Onesies", "Leggings & Tights")
-WOMEN_ITEMS = re.compile(r"\b(skirts?|skorts?|booty|maternity|leotards?|bodysuits?|crop(?:ped)?)\b", re.I)
+WOMEN_ITEMS = re.compile(r"\b(skirts?|skorts?|booty|biker|maternity|leotards?|bodysuits?|crop(?:ped)?)\b", re.I)
 NOT_CLOTHES = ("Shoes", "Socks & Hats", "Gym Gear & Bags", "Other")
 
 
@@ -103,11 +105,33 @@ def category_of(title, product_type, default=None):
     return default or "Other"
 
 
+def tags_gender(tags):
+    """Who the tags say an item is for, or None when they don't settle it."""
+    women = men = 0
+    for tag in tags:
+        tag = plain(tag)
+        if UNISEX.search(tag):
+            return "Unisex"
+        w, m = WOMEN.search(tag), MEN.search(tag)
+        if w and not m:
+            women += 1
+        elif m and not w:
+            men += 1
+    # A stray tag such as "Women's" on a men's outlet item should not make it show for everyone.
+    if women and women >= 3 * men:
+        return "Women"
+    if men and men >= 3 * women:
+        return "Men"
+    return None
+
+
 def gender_of(title, product_type, tags, default=None, handle=""):
-    for text in (title, product_type, handle):  # the web address often says "womens-" when the name does not
-        text = plain(text)
+    texts = [plain(t) for t in (title, product_type, handle)]  # the web address often says "womens-" when the name does not
+    for i, text in enumerate(texts):
         if KIDS.search(text):
             return "Kids"
+        if i == 0 and UNISEX.search(text):
+            return "Unisex"  # "All Gender Tee | Women's Running Division" is for everyone
         women, men = WOMEN.search(text), MEN.search(text)
         if women and not men:
             return "Women"
@@ -115,13 +139,12 @@ def gender_of(title, product_type, tags, default=None, handle=""):
             return "Men"
         if men and women:
             return "Unisex"
-    if default:
-        return default
-    text = plain(" , ".join(tags))
-    women, men = bool(WOMEN.search(text)), bool(MEN.search(text))
-    if women != men:
-        return "Women" if women else "Men"
-    return "Unisex"
+    if any(UNISEX.search(text) for text in texts):
+        return "Unisex"
+    code = HANDLE_CODE.match(handle)  # "m-rectrek-pant" and "w-rectrek-pant"
+    if code:
+        return "Men" if code.group(1) == "m" else "Women"
+    return default or tags_gender(tags) or "Unisex"
 
 
 LETTER = re.compile(r"(?<![\w.])(XXXS|XXS|XS|S|M|L|XL|XXL|XXXL|[2-6]XL)(?![\w.])", re.I)
@@ -218,8 +241,10 @@ def deal_from_product(product, store):
 
     category = category_of(title, kind, store.get("category"))
     gender = gender_of(title, kind, tags, store.get("gender"), product["handle"])
-    if store.get("women") and re.search(store["women"], product["title"], re.I):
-        gender = "Women"  # a men's brand marking its women's line, like ASRV's "W072."
+    # A store's own marks: ASRV's "W072." names, or 2XU's "-wr7505b-" product codes in the web address.
+    for who, key in (("Women", "women"), ("Men", "men")):
+        if store.get(key) and any(re.search(store[key], text, re.I) for text in (product["title"], product["handle"])):
+            gender = who
     if gender == "Unisex" and (category in WOMEN_CATEGORIES or WOMEN_ITEMS.search(title)):
         gender = "Women"
     if gender == "Unisex" and store.get("clothes") and category not in NOT_CLOTHES:

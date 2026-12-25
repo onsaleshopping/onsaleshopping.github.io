@@ -9,6 +9,8 @@ Nothing to install. Deals refresh every hour while it is running.
 sells to one, and `"only"` to take just the products whose names contain certain words, or `"category"` for items whose names don't say what they are).
 For a shop that sells many brands, add `"brands": true` to put the brand in front of each product name, `"skip"` to leave out
 products whose names contain certain words, and `"pages"` to read more than 3,000 products.
+If a store's items land in the wrong Women or Men tab, add `"women"` or `"men"` with a pattern found in the names or web
+addresses of that group (2XU's `-wr7505b-` codes), or `"clothes"` to say who its unlabelled clothing is for.
 Everyday items such as jeans and swimwear are left out by `NOT_WORKOUT` in `collector.py`. It works for stores built on Shopify whose prices are in US dollars and which allow
 automated reading. To check one, open `https://STORE/products.json`; you should see product data.
 
