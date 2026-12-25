@@ -47,10 +47,10 @@ main { padding:30px 32px 90px; }
 .filters { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; margin-bottom:22px; }
 #count { margin:0 auto 0 0; font-size:22px; line-height:1.2; letter-spacing:.02em; }
 select,.plain { height:40px; padding:0 2px; border:0; border-bottom:1px solid var(--ink); border-radius:0; background:none; font-size:14px; max-width:200px; cursor:pointer; }
-#brands { position:relative; }
-#brandsum { display:flex; align-items:center; gap:8px; list-style:none; white-space:nowrap; }
-#brandsum::-webkit-details-marker { display:none; }
-#brandsum::after { content:""; border:4px solid transparent; border-top-color:currentColor; border-bottom:0; }
+#brands,#sizebox { position:relative; }
+#brandsum,#sizesum { display:flex; align-items:center; gap:8px; list-style:none; white-space:nowrap; }
+#brandsum::-webkit-details-marker,#sizesum::-webkit-details-marker { display:none; }
+#brandsum::after,#sizesum::after { content:""; border:4px solid transparent; border-top-color:currentColor; border-bottom:0; }
 #brandlist { position:absolute; z-index:5; top:48px; right:0; width:min(300px,calc(100vw - 28px)); max-height:min(420px,60vh); overflow:auto;
   padding:6px; background:#fff; border:1px solid var(--ink); box-shadow:0 10px 30px #0002; }
 #brandlist label { display:flex; align-items:center; gap:10px; min-height:40px; padding:0 8px; font-size:15px; cursor:pointer; }
@@ -63,13 +63,13 @@ select,.plain { height:40px; padding:0 2px; border:0; border-bottom:1px solid va
 .chip::after { content:"✕"; margin-left:9px; font-size:11px; }
 .chip:hover { background:var(--ink); color:#fff; }
 #clear { height:34px; padding:0 6px; border:0; background:none; font-size:13px; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
-#sizes { display:grid; gap:10px; margin-bottom:26px; }
-.sizerow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-.sizerow h2 { flex:none; width:170px; margin:0; font:400 12.5px/1 var(--type); letter-spacing:.14em; text-transform:uppercase; }
-.sizerow button { min-width:46px; height:40px; padding:0 10px; border:1px solid var(--edge); border-radius:0; background:none; font-size:13.5px; font-weight:400; cursor:pointer; }
+#sizes { position:absolute; z-index:5; top:48px; right:0; width:min(340px,calc(100vw - 32px)); max-height:min(460px,65vh); overflow:auto;
+  display:grid; gap:16px; padding:14px; background:#fff; border:1px solid var(--ink); box-shadow:0 10px 30px #0002; }
+.sizerow { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; }
+.sizerow h2 { grid-column:1/-1; margin:0 0 3px; font:400 11.5px/1 var(--type); letter-spacing:.14em; text-transform:uppercase; color:var(--soft); }
+.sizerow button { min-width:0; height:38px; padding:0 2px; border:1px solid var(--edge); border-radius:0; background:none; font-size:12.5px; font-weight:400; white-space:nowrap; cursor:pointer; }
 .sizerow button:hover { border-color:var(--ink); }
 .sizerow button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
-#moresizes { justify-self:start; max-width:none; height:auto; padding:4px 0; border:0; font-size:13px; text-decoration:underline; text-underline-offset:4px; color:var(--soft); }
 #grid { display:grid; grid-template-columns:repeat(3,1fr); gap:52px 24px; }
 .deal { display:flex; flex-direction:column; color:inherit; text-decoration:none; }
 .pic { position:relative; aspect-ratio:3/4; background:var(--tile); overflow:hidden; }
@@ -105,12 +105,11 @@ footer { border-top:1px solid var(--line); padding:28px 32px calc(44px + env(saf
   main,footer { padding-left:16px; padding-right:16px; }
   #genders { gap:20px; }
   #cats { padding:0 6px; }
-  .sizerow h2 { width:100%; margin-bottom:2px; }
   .filters { display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; }
   #count { grid-column:1/-1; font-size:19px; }
   .filters select,.filters .plain { width:100%; max-width:none; }
-  #brandsum { justify-content:space-between; }
-  #brandlist { right:auto; left:0; }
+  #brandsum,#sizesum { justify-content:space-between; }
+  #sizes { right:auto; left:0; }
   #grid { grid-template-columns:1fr 1fr; gap:30px 10px; }
   .off { left:6px; top:6px; font-size:11.5px; padding:4px 7px 3px; }
   .name { font-size:14px; } .price { font-size:14px; }
@@ -129,9 +128,9 @@ footer { border-top:1px solid var(--line); padding:28px 32px calc(44px + env(saf
 <nav aria-label="Categories"><div class="wrap" id="cats"></div></nav>
 <main class="wrap">
   <select id="gender" hidden></select><select id="category" hidden></select>
-  <div id="sizes"></div>
   <div class="filters">
     <p id="count" aria-live="polite" tabindex="-1"></p>
+    <details id="sizebox"><summary class="plain" id="sizesum">Size</summary><div id="sizes"></div></details>
     <details id="brands"><summary class="plain" id="brandsum">All brands</summary><div id="brandlist" role="group" aria-label="Brands"></div></details>
     <select id="percent" aria-label="Minimum discount">
       <option value="">Any discount</option><option value="20">20% off or more</option><option value="30">30% off or more</option>
@@ -160,7 +159,6 @@ const LETTERS = ["XXXS","XXS","XS","S","M","L","XL","2XL","3XL","4XL","5XL","6XL
 // Sizes are grouped by kind, because a shoe 8 and a pants 8 are different things. A chosen size is "group:label", like "c:M".
 const GROUPS = { c: "Clothing", s: "Shoes", w: "Waist & number", b: "Bra", k: "Toddler" };
 const picked = new Set(), brands = new Set();
-let moreSizes = false;
 const money = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
 let data = { deals: [], stores: [], updated: 0 }, page = 1, matches = [];
 
@@ -207,7 +205,7 @@ function sizeKeys(d) {
   return [...keys];
 }
 
-// Size buttons: the kind of size most of the current items use is always open, the rest sit behind "More sizes".
+// The Size menu: every kind of size with items in it, starting with the kind most of the current items use.
 function drawSizes() {
   const box = $("sizes"), focused = box.contains(document.activeElement) ? document.activeElement.value : null;
   const counts = new Map(), totals = new Map();
@@ -216,13 +214,12 @@ function drawSizes() {
     for (const g of new Set(d.keys.map(k => k[0]))) totals.set(g, (totals.get(g) || 0) + 1);
   }
   for (const k of picked) if (!counts.has(k)) counts.set(k, 0);
-  const groups = Object.keys(GROUPS).filter(g => [...counts.keys()].some(k => k[0] === g));
-  const main = groups.reduce((a, g) => (totals.get(g) || 0) > (totals.get(a) || 0) ? g : a, groups[0]);
-  const open = groups.filter(g => moreSizes || g === main || [...picked].some(k => k[0] === g));
-  const rows = open.map(g => {
+  const groups = Object.keys(GROUPS).filter(g => [...counts.keys()].some(k => k[0] === g))
+    .sort((a, b) => (totals.get(b) || 0) - (totals.get(a) || 0));
+  box.replaceChildren(...groups.map(g => {
     const row = el("div", "sizerow");
     row.setAttribute("role", "group"); row.setAttribute("aria-label", GROUPS[g] + " sizes");
-    row.append(el("h2", "", GROUPS[g] + " size"), ...[...counts.keys()].filter(k => k[0] === g).sort(sizeOrder).map(k => {
+    row.append(el("h2", "", GROUPS[g]), ...[...counts.keys()].filter(k => k[0] === g).sort(sizeOrder).map(k => {
       const b = el("button", "", k.slice(2));
       b.type = "button"; b.value = k; b.title = counts.get(k).toLocaleString() + " on sale";
       b.setAttribute("aria-pressed", String(picked.has(k)));
@@ -230,15 +227,9 @@ function drawSizes() {
       return b;
     }));
     return row;
-  });
-  if (groups.length > 1 && (moreSizes || open.length < groups.length)) {
-    const rest = groups.filter(g => !open.includes(g)).map(g => GROUPS[g].toLowerCase()).join(", ");
-    const b = el("button", "plain", moreSizes ? "Fewer sizes" : "More sizes: " + rest);
-    b.id = "moresizes"; b.type = "button"; b.value = "more";
-    b.onclick = () => { moreSizes = !moreSizes; drawSizes(); };
-    rows.push(b);
-  }
-  box.replaceChildren(...rows);
+  }));
+  const names = [...picked].sort(sizeOrder).map(k => k.slice(2));
+  $("sizesum").textContent = !names.length ? "Size" : names.length <= 3 ? "Size: " + names.join(", ") : names.length + " sizes";
   if (focused !== null) [...box.querySelectorAll("button")].find(b => b.value === focused)?.focus();
 }
 
@@ -424,8 +415,11 @@ async function load() {
 }
 
 for (const id of FILTERS) $(id).addEventListener(id === "q" ? "input" : "change", () => update());
-document.addEventListener("click", e => { if (!$("brands").contains(e.target)) $("brands").open = false; });
-$("brands").addEventListener("keydown", e => { if (e.key === "Escape" && $("brands").open) { $("brands").open = false; $("brandsum").focus(); } });
+// The Size and Brand menus close on a click elsewhere or on Escape. The path is used because picking a size redraws its button.
+for (const menu of [$("sizebox"), $("brands")]) {
+  document.addEventListener("click", e => { if (!e.composedPath().includes(menu)) menu.open = false; });
+  menu.addEventListener("keydown", e => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); } });
+}
 load();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
