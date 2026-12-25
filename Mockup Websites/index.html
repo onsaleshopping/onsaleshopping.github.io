@@ -6,7 +6,7 @@
 <title>On Sale Shopping: workout gear deals</title>
 <meta name="description" content="Workout gear that is marked down right now, from many activewear brands in one place.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#111214">
+<meta name="theme-color" content="#111111">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,112 +15,115 @@
 <meta name="apple-mobile-web-app-title" content="On Sale">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
 <style>
-/* Black, white and grey, with one red accent kept for sale signals: the bib strip, the sale price and the chosen category. */
-:root { --track:#111214; --on-track:#fff; --accent:#e4002b; --ink:#111214; --soft:#5c5f66; --line:#dcdde0; --page:#fff; --card:#fff;
-  --bib:var(--accent); --price:var(--accent); --pic:#f0f0f1;
-  --sport:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif; }
+/* Quiet and spacious: white page, thin lines, light spaced-out type. One deep red, kept for the sale price. */
+:root { --ink:#111; --soft:#6b6966; --line:#e3e1dd; --edge:#8f8c87; --page:#fff; --tile:#f5f4f1; --accent:#9b1c2e;
+  --type:Jost,Futura,"Century Gothic","Avenir Next","Segoe UI",system-ui,sans-serif; }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--page); color:var(--ink); font:17px/1.4 Barlow,"Avenir Next","Segoe UI",system-ui,sans-serif; }
-.wrap { max-width:1360px; margin:0 auto; }
-header { position:relative; overflow:hidden; background:var(--track); color:var(--on-track); padding:calc(40px + env(safe-area-inset-top)) 24px 36px; }
-.lanes { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.lanes path { fill:none; stroke:var(--on-track); stroke-width:3; opacity:.5; }
-header .wrap { position:relative; }
-h1 { margin:0; font:italic 800 clamp(52px,9vw,118px)/.86 var(--sport); text-transform:uppercase; letter-spacing:-.015em; }
-#status { margin:16px 0 24px; font-weight:500; }
-.start { display:flex; flex-wrap:wrap; gap:12px; }
-input,select,button { font:inherit; color:inherit; }
-#q { flex:1 1 280px; max-width:460px; min-width:0; height:52px; padding:0 16px; border:0; border-radius:4px; background:#fff; color:var(--ink); }
-#genders { display:flex; background:var(--ink); border-radius:4px; padding:4px; }
-#genders button { height:44px; padding:0 18px; border:0; border-radius:3px; background:none; color:#fff; font:700 21px/1 var(--sport); cursor:pointer; }
-#genders button[aria-pressed=true] { background:#fff; color:var(--ink); }
-:focus-visible { outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 7px var(--ink); }
-nav { background:var(--ink); color:#fff; }
-#cats { display:flex; overflow-x:auto; padding:0 12px; scrollbar-width:none; }
+body { margin:0; background:var(--page); color:var(--ink); font:300 16px/1.45 var(--type); letter-spacing:.01em; }
+.wrap { max-width:1480px; margin:0 auto; }
+input,select,button { font:inherit; color:inherit; letter-spacing:inherit; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+#status { margin:0; padding:calc(9px + env(safe-area-inset-top)) 16px 9px; background:var(--ink); color:#fff; text-align:center; font-size:13px; letter-spacing:.05em; }
+header { padding:28px 32px 24px; }
+header .wrap { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:24px; }
+h1 { margin:0; padding-left:.32em; font:400 clamp(22px,2.5vw,34px)/1 var(--type); letter-spacing:.32em; text-transform:uppercase; text-align:center; white-space:nowrap; }
+#genders { display:flex; gap:24px; }
+#genders button { padding:6px 0; border:0; border-bottom:1px solid transparent; background:none; font-size:13px; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; }
+#genders button:hover { border-bottom-color:var(--edge); }
+#genders button[aria-pressed=true] { border-bottom-color:var(--ink); font-weight:500; }
+#q { justify-self:end; width:min(320px,100%); height:38px; padding:0 2px; border:0; border-bottom:1px solid var(--ink); border-radius:0; background:none; font-size:14px; -webkit-appearance:none; appearance:none; }
+#q::placeholder { color:var(--soft); }
+nav { border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+#cats { display:flex; overflow-x:auto; padding:0 20px; scrollbar-width:none; }
 #cats::-webkit-scrollbar { display:none; }
-#cats button { flex:none; height:56px; padding:0 13px; border:0; border-bottom:5px solid transparent; border-top:5px solid transparent; background:none; font:700 20px/1 var(--sport); cursor:pointer; }
-#cats button:hover { border-bottom-color:#8a8d94; }
-#cats button[aria-pressed=true] { border-bottom-color:var(--accent); }
-#cats :focus-visible { outline-offset:-6px; box-shadow:none; }
-main { padding:18px 24px 60px; }
-.filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:20px; }
-#count { margin:0 auto 0 0; font:700 26px/1.1 var(--sport); }
-select,.plain { height:44px; padding:0 12px; border:1px solid var(--line); border-radius:4px; background:#fff; max-width:200px; }
-.plain { cursor:pointer; }
+#cats button { flex:none; height:52px; padding:0 15px; border:0; background:none; color:var(--soft); font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; }
+#cats button:first-child { margin-left:auto; } #cats button:last-child { margin-right:auto; }
+#cats button:hover { color:var(--ink); }
+#cats button[aria-pressed=true] { color:var(--ink); font-weight:500; text-decoration:underline; text-underline-offset:9px; text-decoration-thickness:1px; }
+#cats :focus-visible { outline-offset:-6px; }
+main { padding:30px 32px 90px; }
+.filters { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; margin-bottom:22px; }
+#count { margin:0 auto 0 0; font-size:22px; line-height:1.2; letter-spacing:.02em; }
+select,.plain { height:40px; padding:0 2px; border:0; border-bottom:1px solid var(--ink); border-radius:0; background:none; font-size:14px; max-width:200px; cursor:pointer; }
 #brands { position:relative; }
 #brandsum { display:flex; align-items:center; gap:8px; list-style:none; white-space:nowrap; }
 #brandsum::-webkit-details-marker { display:none; }
-#brandsum::after { content:""; border:5px solid transparent; border-top-color:currentColor; border-bottom:0; }
-#brandlist { position:absolute; z-index:5; top:50px; right:0; width:min(300px,calc(100vw - 28px)); max-height:min(420px,60vh); overflow:auto;
-  padding:6px; background:#fff; border:1px solid #8a8d94; border-radius:4px; box-shadow:0 8px 24px #0003; }
-#brandlist label { display:flex; align-items:center; gap:10px; min-height:40px; padding:0 8px; border-radius:3px; cursor:pointer; }
-#brandlist label:hover { background:#f0f0f1; }
-#brandlist input { width:18px; height:18px; margin:0; accent-color:var(--ink); }
-#brandlist small { margin-left:auto; color:var(--soft); font-size:15px; }
-#chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:-6px 0 20px; }
+#brandsum::after { content:""; border:4px solid transparent; border-top-color:currentColor; border-bottom:0; }
+#brandlist { position:absolute; z-index:5; top:48px; right:0; width:min(300px,calc(100vw - 28px)); max-height:min(420px,60vh); overflow:auto;
+  padding:6px; background:#fff; border:1px solid var(--ink); box-shadow:0 10px 30px #0002; }
+#brandlist label { display:flex; align-items:center; gap:10px; min-height:40px; padding:0 8px; font-size:15px; cursor:pointer; }
+#brandlist label:hover { background:var(--tile); }
+#brandlist input { width:16px; height:16px; margin:0; accent-color:var(--ink); }
+#brandlist small { margin-left:auto; color:var(--soft); font-size:13px; }
+#chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:-4px 0 24px; }
 #chips:empty { display:none; }
-.chip { height:38px; padding:0 12px; border:0; border-radius:4px; background:#e9e9eb; font-weight:600; cursor:pointer; }
-.chip::after { content:"✕"; margin-left:9px; font-size:13px; }
-.chip:hover { background:#dcdde0; }
-#clear { height:38px; padding:0 6px; border:0; background:none; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
-#sizes { display:grid; gap:10px; margin-bottom:18px; }
+.chip { height:34px; padding:0 14px; border:1px solid var(--ink); border-radius:17px; background:none; font-size:13px; cursor:pointer; }
+.chip::after { content:"✕"; margin-left:9px; font-size:11px; }
+.chip:hover { background:var(--ink); color:#fff; }
+#clear { height:34px; padding:0 6px; border:0; background:none; font-size:13px; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+#sizes { display:grid; gap:10px; margin-bottom:26px; }
 .sizerow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-.sizerow h2 { flex:none; width:150px; margin:0; font:700 20px/1 var(--sport); }
-.sizerow button { min-width:48px; height:44px; padding:0 10px; border:1px solid #8a8d94; border-radius:4px; background:#fff; font-weight:600; cursor:pointer; }
+.sizerow h2 { flex:none; width:170px; margin:0; font:400 12.5px/1 var(--type); letter-spacing:.14em; text-transform:uppercase; }
+.sizerow button { min-width:46px; height:40px; padding:0 10px; border:1px solid var(--edge); border-radius:0; background:none; font-size:13.5px; font-weight:400; cursor:pointer; }
+.sizerow button:hover { border-color:var(--ink); }
 .sizerow button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
-#moresizes { justify-self:start; max-width:none; }
-#grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:28px 18px; }
-.deal { display:flex; flex-direction:column; color:inherit; text-decoration:none; background:var(--card); border-radius:4px; }
-.pic { position:relative; aspect-ratio:4/5; background:var(--pic); }
-.pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; border-radius:4px 4px 0 0; }
-.deal:hover .name { text-decoration:underline; text-underline-offset:3px; }
-/* The discount is a race bib: colored strip, safety-pin holes, big number. */
-.off { position:absolute; left:12px; bottom:-14px; min-width:92px; padding:13px 14px 5px; text-align:center; color:var(--ink);
-  font:800 italic 42px/.95 var(--sport); border-radius:3px; box-shadow:0 2px 6px #0004;
-  background:
-    radial-gradient(circle 2.5px at 7px 5px,#fff 95%,#0000), radial-gradient(circle 2.5px at calc(100% - 7px) 5px,#fff 95%,#0000),
-    linear-gradient(var(--bib) 10px,#fff 10px); }
-.info { padding:24px 14px 16px; display:flex; flex-direction:column; gap:3px; flex:1; }
-.store,.sizes { color:var(--soft); font-size:15px; }
-.name { font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
-.price { margin-top:4px; font:700 28px/1.1 var(--sport); color:var(--price); }
-.price s { color:var(--soft); font-size:20px; font-weight:600; margin-left:8px; }
-#more { display:block; max-width:none; margin:36px auto 0; padding:0 32px; height:52px; border:0; background:var(--ink); color:#fff; font:700 22px/1 var(--sport); }
+#moresizes { justify-self:start; max-width:none; height:auto; padding:4px 0; border:0; font-size:13px; text-decoration:underline; text-underline-offset:4px; color:var(--soft); }
+#grid { display:grid; grid-template-columns:repeat(3,1fr); gap:52px 24px; }
+.deal { display:flex; flex-direction:column; color:inherit; text-decoration:none; }
+.pic { position:relative; aspect-ratio:3/4; background:var(--tile); overflow:hidden; }
+.pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; transition:transform .6s ease; }
+.deal:hover .pic img { transform:scale(1.03); }
+.deal:hover .name { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+.off { position:absolute; left:10px; top:10px; padding:5px 9px 4px; background:#fff; font-size:12.5px; font-weight:400; line-height:1.2; letter-spacing:.08em; }
+.info { padding:14px 2px 0; display:flex; flex-direction:column; gap:3px; flex:1; }
+.store { color:var(--soft); font-size:11.5px; font-weight:400; letter-spacing:.16em; text-transform:uppercase; }
+.name { font-size:15px; font-weight:400; line-height:1.35; overflow-wrap:anywhere; }
+.price { margin-top:4px; font-size:15px; font-weight:400; color:var(--accent); }
+.price s { color:var(--soft); font-weight:300; margin-left:8px; }
+.sizes { color:var(--soft); font-size:12.5px; }
+#pages { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; margin-top:64px; border:0; }
+#pages:empty { display:none; }
+#pages button { min-width:42px; height:42px; padding:0 12px; border:1px solid transparent; border-radius:21px; background:none; font-size:14px; cursor:pointer; }
+#pages button:hover:not(:disabled) { border-color:var(--edge); }
+#pages button[aria-current=page] { border-color:var(--ink); background:var(--ink); color:#fff; }
+#pages button:disabled { color:#a9a6a1; cursor:default; }
+#pages .step { padding:0 18px; font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; }
+#pages span { min-width:24px; text-align:center; color:var(--soft); }
 [hidden] { display:none !important; }
-footer { border-top:1px solid var(--line); padding:20px 24px calc(40px + env(safe-area-inset-bottom)); color:var(--soft); font-size:15px; }
+footer { border-top:1px solid var(--line); padding:28px 32px calc(44px + env(safe-area-inset-bottom)); color:var(--soft); font-size:13px; text-align:center; }
+@media (prefers-reduced-motion:reduce) { .pic img { transition:none; } .deal:hover .pic img { transform:none; } }
+@media (max-width:900px) {
+  header .wrap { grid-template-columns:1fr; justify-items:center; gap:16px; }
+  h1 { order:-1; }
+  #q { justify-self:stretch; width:100%; max-width:460px; margin:0 auto; }
+}
 @media (max-width:640px) {
-  header { padding:calc(26px + env(safe-area-inset-top)) 14px 22px; }
-  .lanes { left:auto; right:-70px; width:270px; height:150px; }
-  main,footer { padding-left:14px; padding-right:14px; }
-  #genders { width:100%; } #genders button { flex:1; padding:0; }
-  #cats { padding:0 4px; }
-  .sizerow h2 { width:100%; }
-  .filters { display:grid; grid-template-columns:1fr 1fr; }
-  #count { grid-column:1/-1; }
+  header { padding:22px 16px 18px; }
+  h1 { font-size:19px; letter-spacing:.26em; padding-left:.26em; }
+  main,footer { padding-left:16px; padding-right:16px; }
+  #genders { gap:20px; }
+  #cats { padding:0 6px; }
+  .sizerow h2 { width:100%; margin-bottom:2px; }
+  .filters { display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; }
+  #count { grid-column:1/-1; font-size:19px; }
   .filters select,.filters .plain { width:100%; max-width:none; }
   #brandsum { justify-content:space-between; }
   #brandlist { right:auto; left:0; }
-  #grid { grid-template-columns:1fr 1fr; gap:16px 10px; }
-  .off { left:8px; min-width:74px; font-size:32px; padding:13px 10px 4px; }
-  .info { padding:22px 10px 14px; }
+  #grid { grid-template-columns:1fr 1fr; gap:30px 10px; }
+  .off { left:6px; top:6px; font-size:11.5px; padding:4px 7px 3px; }
+  .name { font-size:14px; } .price { font-size:14px; }
 }
 </style>
 </head>
 <body>
+<p id="status" role="status">Loading workout gear deals…</p>
 <header>
-  <svg class="lanes" viewBox="0 0 1200 400" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-    <path d="M620 -20C900 60 1010 220 1020 420"/><path d="M720 -20C970 60 1070 220 1080 420"/>
-    <path d="M820 -20C1040 60 1130 220 1140 420"/><path d="M920 -20C1110 60 1190 220 1200 420"/>
-  </svg>
   <div class="wrap">
-    <h1>On Sale <br>Shopping</h1>
-    <p id="status" role="status">Loading workout gear deals…</p>
-    <div class="start">
-      <div id="genders" role="group" aria-label="Who it’s for"></div>
-      <input id="q" type="search" placeholder="Search leggings, lifting belts, a brand…" aria-label="Search deals">
-    </div>
+    <div id="genders" role="group" aria-label="Who it’s for"></div>
+    <h1>On Sale Shopping</h1>
+    <input id="q" type="search" placeholder="Search leggings, lifting belts, a brand…" aria-label="Search deals">
   </div>
 </header>
 <nav aria-label="Categories"><div class="wrap" id="cats"></div></nav>
@@ -145,7 +148,7 @@ footer { border-top:1px solid var(--line); padding:20px 24px calc(40px + env(saf
   </div>
   <div id="chips" role="group" aria-label="Filters in use"></div>
   <div id="grid"></div>
-  <button id="more" class="plain" type="button" hidden>Show more</button>
+  <nav id="pages" aria-label="Pages"></nav>
 </main>
 <footer><div class="wrap">Discounts compare each store’s own listed original price with its current price. Prices and stock can change, so check the store’s page before you buy.</div></footer>
 <script>
@@ -159,7 +162,7 @@ const GROUPS = { c: "Clothing", s: "Shoes", w: "Waist & number", b: "Bra", k: "T
 const picked = new Set(), brands = new Set();
 let moreSizes = false;
 const money = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
-let data = { deals: [], stores: [], updated: 0 }, shown = PAGE, matches = [];
+let data = { deals: [], stores: [], updated: 0 }, page = 1, matches = [];
 
 // Deal text comes from other websites, so it is only ever added as text, never as HTML.
 function el(tag, cls, text) {
@@ -338,11 +341,38 @@ function card(d) {
 }
 
 function draw() {
-  $("grid").replaceChildren(...matches.slice(0, shown).map(card));
-  $("more").hidden = shown >= matches.length;
+  $("grid").replaceChildren(...matches.slice((page - 1) * PAGE, page * PAGE).map(card));
+  const last = Math.ceil(matches.length / PAGE), parts = [];
+  const button = (text, to, cls) => {
+    const b = el("button", cls, text);
+    b.type = "button"; b.disabled = to < 1 || to > last;
+    if (to === page) b.setAttribute("aria-current", "page");
+    if (!cls) b.setAttribute("aria-label", "Page " + to);
+    b.onclick = () => { page = to; draw(); saveAddress(); $("count").scrollIntoView(); $("count").focus({ preventScroll: true }); };
+    return b;
+  };
+  if (last > 1) {
+    // Always the first and last page, plus the ones either side of where you are.
+    const near = [...new Set([1, 2, page - 1, page, page + 1, last - 1, last])].filter(n => n >= 1 && n <= last).sort((a, b) => a - b);
+    parts.push(button("Previous", page - 1, "step"));
+    near.forEach((n, i) => { if (i && n - near[i - 1] > 1) parts.push(el("span", "", "…")); parts.push(button(n, n)); });
+    parts.push(button("Next", page + 1, "step"));
+  }
+  $("pages").replaceChildren(...parts);
 }
 
-function update() {
+// The address keeps the filters and the page, so a link or a refresh comes back to the same place.
+function saveAddress() {
+  const p = new URLSearchParams();
+  for (const id of FILTERS) if ($(id).value && !(id === "sort" && $(id).value === "percent")) p.set(id, $(id).value);
+  if (picked.size) p.set("size", [...picked].join(","));
+  if (brands.size) p.set("store", [...brands].join(","));
+  if (page > 1) p.set("page", page);
+  history.replaceState(null, "", p.toString() ? "?" + p : location.pathname);
+}
+
+// Changing a filter goes back to page 1; a background refresh of the deals keeps your page.
+function update(keepPage) {
   fillLists();
   drawSizes();
   drawBrands();
@@ -350,15 +380,11 @@ function update() {
   const by = { percent: (a, b) => b.percent - a.percent, new: (a, b) => b.firstSeen - a.firstSeen || b.percent - a.percent,
     low: (a, b) => a.price - b.price, saved: (a, b) => (b.was - b.price) - (a.was - a.price) };
   matches = data.deals.filter(d => passes(d)).sort(by[$("sort").value]);
-  shown = PAGE;
+  page = keepPage === true ? Math.min(Math.max(page, 1), Math.ceil(matches.length / PAGE) || 1) : 1;
   $("count").textContent = matches.length ? `${matches.length.toLocaleString()} items on sale`
     : data.deals.length ? "Nothing matches those filters. Try clearing one." : "";
   draw();
-  const p = new URLSearchParams();
-  for (const id of FILTERS) if ($(id).value && !(id === "sort" && $(id).value === "percent")) p.set(id, $(id).value);
-  if (picked.size) p.set("size", [...picked].join(","));
-  if (brands.size) p.set("store", [...brands].join(","));
-  history.replaceState(null, "", p.toString() ? "?" + p : location.pathname);
+  saveAddress();
 }
 
 async function load() {
@@ -384,24 +410,20 @@ async function load() {
         // An older link may say ?size=M, which means clothing size M.
         for (const name of (p.get("store") || "").split(",").filter(Boolean)) brands.add(name);
         for (const k of (p.get("size") || "").split(",").filter(Boolean)) picked.add(k[1] === ":" ? k : "c:" + k);
+        page = parseInt(p.get("page")) || 1;
       }
-      if (first || scrollY < 200) update();
+      if (first || scrollY < 200) update(true);
     }
     const stores = data.stores.filter(s => s.deals).length;
     const time = new Date(data.updated * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
-    $("status").textContent = `${data.deals.length.toLocaleString()} workout gear deals from ${stores} brands. Last checked ${time}.`;
+    $("status").textContent = `${data.deals.length.toLocaleString()} workout gear deals from ${stores} stores. Last checked ${time}.`;
   } catch (e) {
     $("status").textContent = "Could not load deals. Please refresh the page in a minute.";
   }
   setTimeout(load, 300000);
 }
 
-for (const id of FILTERS) $(id).addEventListener(id === "q" ? "input" : "change", update);
-$("more").onclick = () => {
-  const from = shown; shown += PAGE;
-  $("grid").append(...matches.slice(from, shown).map(card));
-  $("more").hidden = shown >= matches.length;
-};
+for (const id of FILTERS) $(id).addEventListener(id === "q" ? "input" : "change", () => update());
 document.addEventListener("click", e => { if (!$("brands").contains(e.target)) $("brands").open = false; });
 $("brands").addEventListener("keydown", e => { if (e.key === "Escape" && $("brands").open) { $("brands").open = false; $("brandsum").focus(); } });
 load();
