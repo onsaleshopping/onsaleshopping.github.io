@@ -461,7 +461,7 @@ async function load() {
           if (LISTS[id]) $(id).add(new Option(p.get(id), p.get(id)));
           $(id).value = p.get(id);
         }
-        if (!$("sort").value) $("sort").value = defaultSort();
+        if (!p.get("sort")) $("sort").value = defaultSort();  // a new visitor starts on biggest discounts
         // An older link may say ?size=M, which means clothing size M.
         for (const name of (p.get("store") || "").split(",").filter(Boolean)) brands.add(name);
         for (const k of (p.get("size") || "").split(",").filter(Boolean)) picked.add(k[1] === ":" ? k : "c:" + k);
