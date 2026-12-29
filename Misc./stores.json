@@ -38,5 +38,20 @@
   {"name": "WOLACO", "domain": "www.wolaco.com"},
   {"name": "Year of Ours", "domain": "www.yearofours.com", "gender": "Women"},
   {"name": "YogaOutlet", "domain": "www.yogaoutlet.com", "brands": true, "clothes": "Women", "pages": 40, "skip": "sps\\w*|test|scrub|shampoo|decor|crystals?|oil|diffuser|publishing|masks?|masque|serum|ritual"},
-  {"name": "YoungLA", "domain": "www.youngla.com"}
+  {"name": "YoungLA", "domain": "www.youngla.com"},
+  {"name": "Feature", "domain": "feature.com", "style": "Streetwear", "brands": true},
+  {"name": "Kith", "domain": "kith.com", "style": "Streetwear", "brands": true},
+  {"name": "Undefeated", "domain": "undefeated.com", "style": "Streetwear", "brands": true},
+  {"name": "MLTD", "domain": "www.mltd.com", "style": "Streetwear", "brands": true},
+  {"name": "Sneaker Politics", "domain": "sneakerpolitics.com", "style": "Streetwear", "brands": true},
+  {"name": "Xhibition", "domain": "www.xhibition.co", "style": "Streetwear", "brands": true},
+  {"name": "Concepts", "domain": "cncpts.com", "style": "Streetwear", "brands": true},
+  {"name": "Market", "domain": "marketstudios.com", "style": "Streetwear"},
+  {"name": "Young & Reckless", "domain": "www.youngandreckless.com", "style": "Streetwear"},
+  {"name": "Brixton", "domain": "www.brixton.com", "style": "Streetwear"},
+  {"name": "Madhappy", "domain": "www.madhappy.com", "style": "Streetwear"},
+  {"name": "Awake NY", "domain": "awakenyclothing.com", "style": "Streetwear"},
+  {"name": "Obey", "domain": "obeyclothing.com", "style": "Streetwear"},
+  {"name": "Brain Dead", "domain": "wearebraindead.com", "style": "Streetwear"},
+  {"name": "HUF", "domain": "www.hufworldwide.com", "style": "Streetwear"}
 ]

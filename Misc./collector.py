@@ -23,12 +23,12 @@ CATEGORIES = [
     ("Sports Bras", r"bras?|bralettes?|bandeaus?"),
     ("Leggings & Tights", r"leggings?|tights?|capris?|7 8|yoga pants?|flares?|bootcut"),
     ("Shorts & Skirts", r"shorts?|skirts?|skorts?|sweatshorts?|bikers?"),
-    ("Joggers & Pants", r"joggers?|pants?|sweatpants?|trackpants?|sweats|bottoms?"),
-    ("Tops & Tanks", r"tops?|tees?|t shirts?|shirts?|polos?|tanks?|henleys?|bodysuits?|camis?|crops?|singlets?|jerseys?|raglan|stringers?|long ?sleeves?|short ?sleeves?|turtlenecks?|mock ?necks?|base ?layers?|rash ?guards?|crews?"),
-    ("Hoodies & Jackets", r"hoodies?|hoody|sweatshirts?|pullovers?|crewnecks?|jackets?|vests?|windbreakers?|bombers?|fleece|outerwear|anoraks?|shells?|parkas?|puffers?|hooded|quarter zip|half zip|full zip|1 4 zip|1 2 zip|3 4 zip"),
+    ("Joggers & Pants", r"joggers?|pants?|sweatpants?|trackpants?|sweats|bottoms?|jeans?|denim|chinos?|trousers?|cargos?|slacks|overalls"),
+    ("Tops & Tanks", r"tops?|tees?|t shirts?|shirts?|polos?|tanks?|henleys?|bodysuits?|camis?|crops?|singlets?|jerseys?|raglan|stringers?|long ?sleeves?|short ?sleeves?|turtlenecks?|mock ?necks?|base ?layers?|rash ?guards?|crews?|button ?(?:ups?|downs?)|flannels?"),
+    ("Hoodies & Jackets", r"hoodies?|hoody|sweatshirts?|pullovers?|crewnecks?|jackets?|vests?|windbreakers?|bombers?|fleece|outerwear|anoraks?|shells?|parkas?|puffers?|hooded|quarter zip|half zip|full zip|1 4 zip|1 2 zip|3 4 zip|coats?|sweaters?|cardigans?|knits?|blazers?|varsity|truckers? jackets?|overshirts?|shackets?|hoods?"),
     ("Dresses & Onesies", r"dress|dresses|onesies?|jumpsuits?|unitards?|rompers?|playsuits?|trisuits?|wetsuits?"),
-    ("Shoes", r"shoes?|sneakers?|trainers?|runners?|footwear|spikes"),
-    ("Socks & Hats", r"socks?|hats?|caps?|beanies?|headbands?|visors?|headwear|gloves?|no show|quarter sock"),
+    ("Shoes", r"shoes?|sneakers?|trainers?|runners?|footwear|spikes|boots?|sandals?|slides?|loafers?|clogs?|slippers?|mules?|flats|heels?|ballerinas?|pumps"),
+    ("Socks & Hats", r"socks?|hats?|caps?|beanies?|headbands?|visors?|headwear|gloves?|no show|quarter sock|snapbacks?|strapbacks?|[56] (?:panel|pnl)|buckets?|balaclavas?"),
     ("Gym Gear & Bags", r"bags?|backpacks?|duffels?|duffles?|totes?|belts?|straps?|wraps?|(?:knee|elbow|arm|calf|leg|compression) sleeves?|guards?|mats?|blocks?|bands?|wristbands?|lifting grips?|bottles?|shakers?|accessories|accessory"),
 ]
 CATEGORIES = [(name, re.compile(r"\b(?:%s)\b" % words, re.I)) for name, words in CATEGORIES]
@@ -43,6 +43,14 @@ NOT_WORKOUT = re.compile(
     r"coats?|trench|boots?|booties|sandals?|slides?|heels?|loafers?|slippers?|clogs?|mules?|ballet flats?|"
     r"sleep\w*|pajamas?|pyjamas?|robes?|lingerie|thongs?|briefs?|boxers?|underwear|panty|panties|"
     r"swim\w*|bikinis?|boardshorts?|maxi|gown|scarf|scarves)\b", re.I)
+# Streetwear stores keep everyday clothing, so only things that are not clothing, shoes or bags are left off.
+NOT_STREETWEAR = re.compile(
+    r"\b(?:gift ?cards?|gift wrap|e-gift|free gift|memberships?|stickers?|decals?|patch(?:es)?|pins?|flags?|keychains?|keyrings?|key chains?|"
+    r"candles?|incense|blankets?|pillows?|rugs?|towels?|books?|magazines?|zines?|posters?|prints?|shipping|insurance|donation|"
+    r"cleaning|cleaner|insoles?|laces|phone case|iphone|airpods?|jewelry|earrings?|necklaces?|bracelets?|rings?|chains?|pendants?|"
+    r"sunglasses|testing product|mugs?|cups?|glass(?:es)?|tumblers?|lighters?|ashtrays?|air fresheners?|toys?|figures?|plush|"
+    r"decks?|skateboards?|wheels|trucks|griptape|grip tape|bearings|wax|basketballs?|footballs?|umbrellas?|chairs?|coolers?|"
+    r"cases?|chargers?|mirrors?|balls?|watch(?:es)?|masks?|wallets?|lanyards?|ornaments?|puzzles?|cards|magnets?|vinyl|records?|cassettes?|fragrances?|perfume|cologne|soap|lotion|underwear|boxers?|briefs?)\b", re.I)
 KIDS = re.compile(r"\b(kids?|boys?|girls|toddlers?|baby|infants?|youth)\b", re.I)
 WOMEN = re.compile(r"\b(womens?|ladies|gals|for her)\b", re.I)
 MEN = re.compile(r"\b(mens?|guys|for him)\b", re.I)
@@ -196,7 +204,9 @@ def deal_from_product(product, store):
     tags = product.get("tags") or []
     if isinstance(tags, str):
         tags = [t.strip() for t in tags.split(",")]
-    if not title or not product.get("handle") or NOT_WORKOUT.search(title + " " + kind):
+    style = store.get("style", "Gym")
+    left_off = NOT_STREETWEAR if style == "Streetwear" else NOT_WORKOUT
+    if not title or not product.get("handle") or left_off.search(title + " " + kind):
         return None
     if store.get("only") and not re.search(r"\b(?:%s)" % store["only"], title, re.I):
         return None
@@ -266,6 +276,7 @@ def deal_from_product(product, store):
         "sizes": sizes,
         "category": category,
         "gender": gender,
+        "style": style,
     }
 
 
