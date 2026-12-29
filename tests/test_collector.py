@@ -61,6 +61,16 @@ class Deals(unittest.TestCase):
         for title in ("Gift Card", "Slim Jeans", "Cloud Slides", "Whey Protein", "Swim Trunk 6\""):
             self.assertIsNone(c.deal_from_product(product(variant(1, "5", "9"), title=title), STORE), title)
 
+    def test_streetwear_store_keeps_everyday_clothes(self):
+        street, v = dict(STORE, style="Streetwear"), variant(1, "20", "40")
+        self.assertIsNone(c.deal_from_product(product(v, title="Baggy Denim Jeans"), STORE))
+        jeans = c.deal_from_product(product(v, title="Baggy Denim Jeans"), street)
+        self.assertEqual((jeans["style"], jeans["category"]), ("Streetwear", "Joggers & Pants"))
+        self.assertEqual(c.deal_from_product(product(v, title="Wool Coat"), street)["category"], "Hoodies & Jackets")
+        self.assertEqual(c.deal_from_product(product(v), STORE)["style"], "Gym")
+        for junk in ("Logo Sticker Pack", "Team Skateboard Deck", "Gift Card"):
+            self.assertIsNone(c.deal_from_product(product(v, title=junk), street))
+
     def test_store_limited_to_some_products(self):
         store = dict(STORE, only="dasher|trail")
         self.assertIsNone(c.deal_from_product(product(variant(1, "5", "9"), title="Wool Cruiser"), store))
