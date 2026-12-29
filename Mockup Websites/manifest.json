@@ -1,7 +1,7 @@
 {
   "name": "On Sale Shopping",
   "short_name": "On Sale",
-  "description": "Workout gear that is marked down right now, from many activewear brands in one place.",
+  "description": "Gym gear and streetwear that is marked down right now, from many brands in one place.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

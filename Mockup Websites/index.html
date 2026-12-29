@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>On Sale Shopping: workout gear deals</title>
-<meta name="description" content="Workout gear that is marked down right now, from many activewear brands in one place.">
+<title>On Sale Shopping: gym gear and streetwear deals</title>
+<meta name="description" content="Gym gear and streetwear that is marked down right now, from many brands in one place.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#111111">
 <link rel="icon" href="icon-192.png">
@@ -35,6 +35,10 @@ h1 { margin:0; padding-left:.32em; font:400 clamp(22px,2.5vw,34px)/1 var(--type)
 #genders button[aria-pressed=true] { border-bottom-color:var(--ink); font-weight:500; }
 #q { justify-self:end; width:min(320px,100%); height:38px; padding:0 2px; border:0; border-bottom:1px solid var(--ink); border-radius:0; background:none; font-size:14px; -webkit-appearance:none; appearance:none; }
 #q::placeholder { color:var(--soft); }
+#styles { display:flex; justify-content:center; gap:34px; padding:14px 20px; border-top:1px solid var(--line); }
+#styles button { padding:5px 0; border:0; border-bottom:1px solid transparent; background:none; color:var(--soft); font-size:15px; letter-spacing:.2em; text-transform:uppercase; cursor:pointer; }
+#styles button:hover { color:var(--ink); }
+#styles button[aria-pressed=true] { color:var(--ink); border-bottom-color:var(--ink); }
 nav { border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
 #cats { display:flex; overflow-x:auto; padding:0 20px; scrollbar-width:none; }
 #cats::-webkit-scrollbar { display:none; }
@@ -59,6 +63,9 @@ select,.plain { height:40px; padding:0 2px; border:0; border-bottom:1px solid va
 #brandlist small { margin-left:auto; color:var(--soft); font-size:13px; }
 #chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:-4px 0 24px; }
 #chips:empty { display:none; }
+#taste { margin:-6px 0 24px; color:var(--soft); font-size:13.5px; line-height:1.5; }
+#taste:empty { display:none; }
+#taste button { padding:0; border:0; background:none; color:var(--ink); font-size:inherit; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
 .chip { height:34px; padding:0 14px; border:1px solid var(--ink); border-radius:17px; background:none; font-size:13px; cursor:pointer; }
 .chip::after { content:"✕"; margin-left:9px; font-size:11px; }
 .chip:hover { background:var(--ink); color:#fff; }
@@ -105,6 +112,7 @@ footer { border-top:1px solid var(--line); padding:28px 32px calc(44px + env(saf
   main,footer { padding-left:16px; padding-right:16px; }
   #genders { gap:20px; }
   #cats { padding:0 6px; }
+  #styles { gap:22px; padding:12px 14px; } #styles button { font-size:13px; letter-spacing:.14em; }
   .filters { display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; }
   #count { grid-column:1/-1; font-size:19px; }
   .filters select,.filters .plain { width:100%; max-width:none; }
@@ -117,17 +125,18 @@ footer { border-top:1px solid var(--line); padding:28px 32px calc(44px + env(saf
 </style>
 </head>
 <body>
-<p id="status" role="status">Loading workout gear deals…</p>
+<p id="status" role="status">Loading deals…</p>
 <header>
   <div class="wrap">
     <div id="genders" role="group" aria-label="Who it’s for"></div>
     <h1>On Sale Shopping</h1>
-    <input id="q" type="search" placeholder="Search leggings, lifting belts, a brand…" aria-label="Search deals">
+    <input id="q" type="search" placeholder="Search leggings, hoodies, a brand…" aria-label="Search deals">
   </div>
 </header>
+<div id="styles" role="group" aria-label="Style"></div>
 <nav aria-label="Categories"><div class="wrap" id="cats"></div></nav>
 <main class="wrap">
-  <select id="gender" hidden></select><select id="category" hidden></select>
+  <select id="style" hidden></select><select id="gender" hidden></select><select id="category" hidden></select>
   <div class="filters">
     <p id="count" aria-live="polite" tabindex="-1"></p>
     <details id="sizebox"><summary class="plain" id="sizesum">Size</summary><div id="sizes"></div></details>
@@ -141,11 +150,12 @@ footer { border-top:1px solid var(--line); padding:28px 32px calc(44px + env(saf
       <option value="100">Under $100</option><option value="200">Under $200</option>
     </select>
     <select id="sort" aria-label="Sort by">
-      <option value="percent">Biggest discount</option><option value="new">Newest sales</option>
+      <option value="foryou">For you</option><option value="percent">Biggest discount</option><option value="new">Newest sales</option>
       <option value="low">Lowest price</option><option value="saved">Most money saved</option>
     </select>
   </div>
   <div id="chips" role="group" aria-label="Filters in use"></div>
+  <p id="taste"></p>
   <div id="grid"></div>
   <nav id="pages" aria-label="Pages"></nav>
 </main>
@@ -153,8 +163,8 @@ footer { border-top:1px solid var(--line); padding:28px 32px calc(44px + env(saf
 <script>
 const $ = id => document.getElementById(id);
 const PAGE = 60;
-const FILTERS = ["q", "gender", "category", "percent", "max", "sort"];
-const LISTS = { gender: "Everyone", category: "All gear" };
+const FILTERS = ["q", "style", "gender", "category", "percent", "max", "sort"];
+const LISTS = { style: "Everything", gender: "Everyone", category: "All gear" };
 const LETTERS = ["XXXS","XXS","XS","S","M","L","XL","2XL","3XL","4XL","5XL","6XL","1X","2X","3X","4X","5X","6X","One size"];
 // Sizes are grouped by kind, because a shoe 8 and a pants 8 are different things. A chosen size is "group:label", like "c:M".
 const GROUPS = { c: "Clothing", s: "Shoes", w: "Waist & number", b: "Bra", k: "Toddler" };
@@ -170,6 +180,53 @@ function el(tag, cls, text) {
   return node;
 }
 
+// "For you": what this shopper opens and picks is counted here, in their own browser, and never sent anywhere.
+const TASTE_KEY = "taste-v1", PARTS = ["style", "category", "store", "gender"], WEIGHT = { style: 3, category: 2, store: 2, gender: 2 };
+let taste = {};
+try { taste = JSON.parse(localStorage.getItem(TASTE_KEY)) || {}; } catch (e) {}
+for (const part of PARTS) if (!taste[part] || typeof taste[part] !== "object") taste[part] = {};
+const tasteTotal = part => Object.values(taste[part]).reduce((a, b) => a + b, 0);
+const knowsTaste = () => tasteTotal("style") + tasteTotal("category") >= 3;
+const defaultSort = () => knowsTaste() ? "foryou" : "percent";
+
+function learn(seen, points) {
+  for (const part of PARTS) {
+    for (const k in taste[part]) taste[part][k] *= 0.97;  // older habits fade slowly, so tastes can change
+    const v = seen[part];
+    if (v && !(part === "gender" && v === "Unisex")) taste[part][v] = (taste[part][v] || 0) + points;
+  }
+  try { localStorage.setItem(TASTE_KEY, JSON.stringify(taste)); } catch (e) {}
+}
+
+// Best matches first. Each store's and each category's items are spaced out, so the page shows more of a favourite, not only that.
+function forYouOrder(list) {
+  const totals = Object.fromEntries(PARTS.map(part => [part, tasteTotal(part) + 4]));
+  const score = d => PARTS.reduce((sum, part) => sum + WEIGHT[part] * (taste[part][d[part]] || 0) / totals[part], 0) + d.percent / 100;
+  const scored = list.map(d => ({ d, key: score(d) })).sort((a, b) => b.key - a.key), seen = new Map();
+  for (const item of scored) {
+    const store = "s:" + item.d.store, kind = "c:" + item.d.category;
+    const n = seen.get(store) || 0, m = seen.get(kind) || 0;
+    item.key -= 0.25 * n + 0.06 * m; seen.set(store, n + 1); seen.set(kind, m + 1);
+  }
+  return scored.sort((a, b) => b.key - a.key).map(item => item.d);
+}
+
+function drawTaste() {
+  const box = $("taste");
+  if ($("sort").value !== "foryou") return box.replaceChildren();
+  if (!knowsTaste()) return box.replaceChildren("Open a few items you like and this page will start putting more like them first.");
+  const top = part => Object.entries(taste[part]).sort((a, b) => b[1] - a[1])[0];
+  const names = ["style", "category", "store"].map(top).filter(t => t && t[1] >= 1).map(t => t[0]);
+  const reset = el("button", "", "Start over");
+  reset.type = "button";
+  reset.onclick = () => {
+    for (const part of PARTS) taste[part] = {};
+    try { localStorage.removeItem(TASTE_KEY); } catch (e) {}
+    $("sort").value = "percent"; update(); $("count").focus();
+  };
+  box.replaceChildren(`Showing more ${names.join(", ")} first, based on what you’ve looked at on this device. `, reset);
+}
+
 function passes(d, skip) {
   const v = id => id === skip ? "" : $(id).value;
   const words = v("q").toLowerCase().split(/\s+/).filter(Boolean);
@@ -177,6 +234,7 @@ function passes(d, skip) {
   const g = v("gender");
   return words.every(w => text.includes(w))
     && (!g || d.gender === g || (d.gender === "Unisex" && g !== "Kids"))
+    && (!v("style") || d.style === v("style"))
     && (!v("category") || d.category === v("category"))
     && (skip === "size" || !picked.size || d.keys.some(k => picked.has(k)))
     && (skip === "store" || !brands.size || brands.has(d.store))
@@ -261,14 +319,14 @@ function drawChips() {
   };
   const kinds = { c: "Size", s: "Shoe", w: "Waist", b: "Bra", k: "Toddler" };
   if ($("q").value.trim()) add(`“${$("q").value.trim()}”`, () => $("q").value = "");
-  for (const id of ["gender", "category"]) if ($(id).value) add($(id).value, () => $(id).value = "");
+  for (const id of ["style", "gender", "category"]) if ($(id).value) add($(id).value, () => $(id).value = "");
   for (const k of [...picked].sort(sizeOrder)) add(kinds[k[0]] + " " + k.slice(2), () => picked.delete(k));
   for (const name of [...brands].sort()) add(name, () => brands.delete(name));
   for (const id of ["percent", "max"]) if ($(id).value) add($(id).selectedOptions[0].text, () => $(id).value = "");
   if (chips.length) {
     const clear = el("button", "", "Clear all");
     clear.id = "clear"; clear.type = "button";
-    clear.onclick = () => { picked.clear(); brands.clear(); for (const id of FILTERS) $(id).value = id === "sort" ? "percent" : ""; update(); };
+    clear.onclick = () => { picked.clear(); brands.clear(); for (const id of FILTERS) $(id).value = id === "sort" ? defaultSort() : ""; update(); };
     chips.push(clear);
   }
   box.replaceChildren(...chips);
@@ -285,6 +343,7 @@ function fillLists() {
     box.replaceChildren(new Option(LISTS[id], ""), ...names.map(n => new Option(`${n} (${counts.get(n)})`, n)));
     box.value = chosen;
   }
+  drawButtons("style", $("styles"), ["", "Gym", "Streetwear"]);
   drawButtons("gender", $("genders"), ["", "Women", "Men", "Kids"]);
   const cats = [...$("category").options].map(o => o.value);
   drawButtons("category", $("cats"), cats.filter(c => c !== "Other").concat(cats.includes("Other") ? "Other" : []));
@@ -299,7 +358,9 @@ function drawButtons(id, box, values) {
     b.setAttribute("aria-pressed", String($(id).value === v));
     b.onclick = () => {
       if (v && ![...$(id).options].some(o => o.value === v)) $(id).add(new Option(v, v));
-      $(id).value = v; update();
+      $(id).value = v;
+      if (v && PARTS.includes(id)) learn({ [id]: v }, 2);
+      update();
     };
     return b;
   }));
@@ -311,6 +372,7 @@ function drawButtons(id, box, values) {
 function card(d) {
   const a = el("a", "deal");
   a.href = d.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.onclick = a.onauxclick = () => learn(d, 3);
   const pic = el("div", "pic");
   if (d.image) {
     const img = el("img");
@@ -355,7 +417,7 @@ function draw() {
 // The address keeps the filters and the page, so a link or a refresh comes back to the same place.
 function saveAddress() {
   const p = new URLSearchParams();
-  for (const id of FILTERS) if ($(id).value && !(id === "sort" && $(id).value === "percent")) p.set(id, $(id).value);
+  for (const id of FILTERS) if ($(id).value && !(id === "sort" && $(id).value === defaultSort())) p.set(id, $(id).value);
   if (picked.size) p.set("size", [...picked].join(","));
   if (brands.size) p.set("store", [...brands].join(","));
   if (page > 1) p.set("page", page);
@@ -370,7 +432,9 @@ function update(keepPage) {
   drawChips();
   const by = { percent: (a, b) => b.percent - a.percent, new: (a, b) => b.firstSeen - a.firstSeen || b.percent - a.percent,
     low: (a, b) => a.price - b.price, saved: (a, b) => (b.was - b.price) - (a.was - a.price) };
-  matches = data.deals.filter(d => passes(d)).sort(by[$("sort").value]);
+  matches = data.deals.filter(d => passes(d));
+  matches = $("sort").value === "foryou" ? forYouOrder(matches) : matches.sort(by[$("sort").value]);
+  drawTaste();
   page = keepPage === true ? Math.min(Math.max(page, 1), Math.ceil(matches.length / PAGE) || 1) : 1;
   $("count").textContent = matches.length ? `${matches.length.toLocaleString()} items on sale`
     : data.deals.length ? "Nothing matches those filters. Try clearing one." : "";
@@ -390,14 +454,14 @@ async function load() {
     if (next.updated !== data.updated) {
       const first = !data.updated;
       data = next;
-      for (const d of data.deals) d.keys = sizeKeys(d);
+      for (const d of data.deals) { d.keys = sizeKeys(d); d.style = d.style || "Gym"; }
       if (first) {
         const p = new URLSearchParams(location.search);
         for (const id of FILTERS) if (p.get(id)) {
           if (LISTS[id]) $(id).add(new Option(p.get(id), p.get(id)));
           $(id).value = p.get(id);
         }
-        if (!$("sort").value) $("sort").value = "percent";
+        if (!$("sort").value) $("sort").value = defaultSort();
         // An older link may say ?size=M, which means clothing size M.
         for (const name of (p.get("store") || "").split(",").filter(Boolean)) brands.add(name);
         for (const k of (p.get("size") || "").split(",").filter(Boolean)) picked.add(k[1] === ":" ? k : "c:" + k);
@@ -407,7 +471,7 @@ async function load() {
     }
     const stores = data.stores.filter(s => s.deals).length;
     const time = new Date(data.updated * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
-    $("status").textContent = `${data.deals.length.toLocaleString()} workout gear deals from ${stores} stores. Last checked ${time}.`;
+    $("status").textContent = `${data.deals.length.toLocaleString()} gym gear and streetwear deals from ${stores} stores. Last checked ${time}.`;
   } catch (e) {
     $("status").textContent = "Could not load deals. Please refresh the page in a minute.";
   }
