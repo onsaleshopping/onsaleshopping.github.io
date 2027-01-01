@@ -63,6 +63,7 @@ select,.plain { height:40px; padding:0 2px; border:0; border-bottom:1px solid va
 #brandlist label:hover { background:var(--tile); }
 #brandlist input { width:16px; height:16px; margin:0; accent-color:var(--ink); }
 #brandlist small { margin-left:auto; color:var(--soft); font-size:13px; }
+#cats button[aria-pressed=true]:not([value=""])::before { content:"✓ "; }
 #chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:-4px 0 24px; }
 #chips:empty { display:none; }
 .adspot { display:flex; align-items:center; justify-content:center; min-height:90px; background:var(--tile); color:var(--soft); font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; }
@@ -78,9 +79,9 @@ select,.plain { height:40px; padding:0 2px; border:0; border-bottom:1px solid va
 .house .go { flex:none; padding:10px 20px; border-radius:999px; color:#fff; font-size:14px; font-weight:500; }
 .house:hover .go { filter:brightness(.92); }
 .adspot:has(.house) { min-height:104px; }
-#taste { margin:-6px 0 24px; color:var(--soft); font-size:13.5px; line-height:1.5; }
-#taste:empty { display:none; }
-#taste button { padding:0; border:0; background:none; color:var(--ink); font-size:inherit; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
+#taste,#mix { margin:-6px 0 24px; color:var(--soft); font-size:13.5px; line-height:1.5; }
+#taste:empty,#mix:empty { display:none; }
+#taste button,#mix button { padding:0; border:0; background:none; color:var(--ink); font-size:inherit; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
 .chip { height:34px; padding:0 14px; border:1px solid var(--ink); border-radius:17px; background:none; font-size:13px; cursor:pointer; }
 .chip::after { content:"✕"; margin-left:9px; font-size:11px; }
 .chip:hover { background:var(--ink); color:#fff; }
@@ -178,6 +179,7 @@ footer { border-top:1px solid var(--line); padding:28px 32px calc(44px + env(saf
     </select>
   </div>
   <div id="chips" role="group" aria-label="Filters in use"></div>
+  <p id="mix"></p>
   <p id="taste"></p>
   <div id="grid"></div>
   <nav id="pages" aria-label="Pages"></nav>
@@ -186,12 +188,13 @@ footer { border-top:1px solid var(--line); padding:28px 32px calc(44px + env(saf
 <script>
 const $ = id => document.getElementById(id);
 const PAGE = 60;
-const FILTERS = ["q", "style", "gender", "category", "percent", "max", "sort"];
+const FILTERS = ["q", "style", "gender", "percent", "max", "sort"];
 const LISTS = { style: "Everything", gender: "Everyone", category: "All gear" };
 const LETTERS = ["XXXS","XXS","XS","S","M","L","XL","2XL","3XL","4XL","5XL","6XL","1X","2X","3X","4X","5X","6X","One size"];
 // Sizes are grouped by kind, because a shoe 8 and a pants 8 are different things. A chosen size is "group:label", like "c:M".
 const GROUPS = { c: "Clothing", s: "Shoes", w: "Waist & number", b: "Bra", k: "Toddler" };
-const picked = new Set(), brands = new Set();
+const picked = new Set(), brands = new Set(), kinds = new Set();  // kinds: the clothing types picked, as many as you like
+let plus = true;  // with a style and clothing types both picked: true shows either one, false shows only items that are both
 const money = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
 let data = { deals: [], stores: [], updated: 0 }, page = 1, matches = [];
 
@@ -279,6 +282,13 @@ function adSpot(box) {
 }
 if (showAds) adSpot($("adtop"));
 
+function rightKind(d, skip) {
+  const style = $("style").value, byStyle = !style || d.style === style;
+  if (skip === "category") return plus || byStyle;
+  if (!kinds.size) return byStyle;
+  return style && plus ? byStyle || kinds.has(d.category) : byStyle && kinds.has(d.category);
+}
+
 function passes(d, skip) {
   const v = id => id === skip ? "" : $(id).value;
   const words = v("q").toLowerCase().split(/\s+/).filter(Boolean);
@@ -286,8 +296,7 @@ function passes(d, skip) {
   const g = v("gender");
   return words.every(w => text.includes(w))
     && (!g || d.gender === g || (d.gender === "Unisex" && g !== "Kids"))
-    && (!v("style") || d.style === v("style"))
-    && (!v("category") || d.category === v("category"))
+    && rightKind(d, skip)
     && (skip === "size" || !picked.size || d.keys.some(k => picked.has(k)))
     && (skip === "store" || !brands.size || brands.has(d.store))
     && (!v("percent") || d.percent >= +v("percent"))
@@ -369,16 +378,17 @@ function drawChips() {
     b.onclick = () => { off(); update(); };
     chips.push(b);
   };
-  const kinds = { c: "Size", s: "Shoe", w: "Waist", b: "Bra", k: "Toddler" };
+  const sizeNames = { c: "Size", s: "Shoe", w: "Waist", b: "Bra", k: "Toddler" };
   if ($("q").value.trim()) add(`“${$("q").value.trim()}”`, () => $("q").value = "");
-  for (const id of ["style", "gender", "category"]) if ($(id).value) add($(id).value, () => $(id).value = "");
-  for (const k of [...picked].sort(sizeOrder)) add(kinds[k[0]] + " " + k.slice(2), () => picked.delete(k));
+  for (const id of ["style", "gender"]) if ($(id).value) add($(id).value, () => $(id).value = "");
+  for (const name of [...kinds].sort()) add(name, () => kinds.delete(name));
+  for (const k of [...picked].sort(sizeOrder)) add(sizeNames[k[0]] + " " + k.slice(2), () => picked.delete(k));
   for (const name of [...brands].sort()) add(name, () => brands.delete(name));
   for (const id of ["percent", "max"]) if ($(id).value) add($(id).selectedOptions[0].text, () => $(id).value = "");
   if (chips.length) {
     const clear = el("button", "", "Clear all");
     clear.id = "clear"; clear.type = "button";
-    clear.onclick = () => { picked.clear(); brands.clear(); for (const id of FILTERS) $(id).value = id === "sort" ? defaultSort() : ""; update(); };
+    clear.onclick = () => { picked.clear(); brands.clear(); kinds.clear(); plus = true; for (const id of FILTERS) $(id).value = id === "sort" ? defaultSort() : ""; update(); };
     chips.push(clear);
   }
   box.replaceChildren(...chips);
@@ -390,7 +400,7 @@ function fillLists() {
     const box = $(id), chosen = box.value, counts = new Map();
     for (const d of data.deals) if (passes(d, id))
       for (const v of id === "gender" && d.gender === "Unisex" ? ["Men", "Women"] : [d[id]]) counts.set(v, (counts.get(v) || 0) + 1);
-    if (chosen && !counts.has(chosen)) counts.set(chosen, 0);
+    for (const name of id === "category" ? kinds : [chosen]) if (name && !counts.has(name)) counts.set(name, 0);
     const names = [...counts.keys()].sort();
     box.replaceChildren(new Option(LISTS[id], ""), ...names.map(n => new Option(`${n} (${counts.get(n)})`, n)));
     box.value = chosen;
@@ -401,14 +411,29 @@ function fillLists() {
   drawButtons("category", $("cats"), cats.filter(c => c !== "Other").concat(cats.includes("Other") ? "Other" : []));
 }
 
-// Gender and category are shown as buttons; a hidden select keeps the chosen value.
+// Says how a style and clothing types are being combined, with a button to switch.
+function drawMix() {
+  const style = $("style").value, box = $("mix");
+  if (!style || !kinds.size) return box.replaceChildren();
+  const names = [...kinds].sort().join(", ").toLowerCase(), low = style.toLowerCase();
+  const b = el("button", "", plus ? `Only show the ${low} ones` : `Show all ${low} too`);
+  b.type = "button";
+  b.onclick = () => { plus = !plus; update(); $("mix").querySelector("button").focus(); };
+  box.replaceChildren(plus ? `Showing all ${low}, plus these from any store: ${names}. ` : `Showing only the ${low} in: ${names}. `, b);
+}
+
+// Style, gender and category are shown as buttons. Categories can have several picked; the others keep one value in a hidden select.
 function drawButtons(id, box, values) {
   const focused = box.contains(document.activeElement) ? document.activeElement.value : null;
   box.replaceChildren(...values.map(v => {
     const b = el("button", "", v || LISTS[id]);
     b.type = "button"; b.value = v;
-    b.setAttribute("aria-pressed", String($(id).value === v));
+    b.setAttribute("aria-pressed", String(id !== "category" ? $(id).value === v : v ? kinds.has(v) : !kinds.size));
     b.onclick = () => {
+      if (id === "category") {
+        if (!v) kinds.clear(); else if (!kinds.delete(v)) { kinds.add(v); learn({ category: v }, 2); }
+        return update();
+      }
       if (v && ![...$(id).options].some(o => o.value === v)) $(id).add(new Option(v, v));
       $(id).value = v;
       if (v && PARTS.includes(id)) learn({ [id]: v }, 2);
@@ -417,7 +442,7 @@ function drawButtons(id, box, values) {
     return b;
   }));
   const on = box.querySelector("[aria-pressed=true]");
-  if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+  if (on && focused === null && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
   if (focused !== null) [...box.children].find(b => b.value === focused)?.focus();
 }
 
@@ -474,6 +499,8 @@ function saveAddress() {
   for (const id of FILTERS) if ($(id).value && !(id === "sort" && $(id).value === defaultSort())) p.set(id, $(id).value);
   if (picked.size) p.set("size", [...picked].join(","));
   if (adPreview) p.set("ads", "preview");
+  if (kinds.size) p.set("category", [...kinds].join(","));
+  if (kinds.size && $("style").value && !plus) p.set("only", "1");
   if (brands.size) p.set("store", [...brands].join(","));
   if (page > 1) p.set("page", page);
   history.replaceState(null, "", p.toString() ? "?" + p : location.pathname);
@@ -485,6 +512,7 @@ function update(keepPage) {
   drawSizes();
   drawBrands();
   drawChips();
+  drawMix();
   const by = { percent: (a, b) => b.percent - a.percent, new: (a, b) => b.firstSeen - a.firstSeen || b.percent - a.percent,
     low: (a, b) => a.price - b.price, saved: (a, b) => (b.was - b.price) - (a.was - a.price) };
   matches = data.deals.filter(d => passes(d));
@@ -518,6 +546,8 @@ async function load() {
         }
         if (!p.get("sort")) $("sort").value = defaultSort();  // a new visitor starts on biggest discounts
         // An older link may say ?size=M, which means clothing size M.
+        for (const name of (p.get("category") || "").split(",").filter(Boolean)) kinds.add(name);
+        plus = !p.get("only");
         for (const name of (p.get("store") || "").split(",").filter(Boolean)) brands.add(name);
         for (const k of (p.get("size") || "").split(",").filter(Boolean)) picked.add(k[1] === ":" ? k : "c:" + k);
         page = parseInt(p.get("page")) || 1;
