@@ -65,6 +65,19 @@ select,.plain { height:40px; padding:0 2px; border:0; border-bottom:1px solid va
 #brandlist small { margin-left:auto; color:var(--soft); font-size:13px; }
 #chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:-4px 0 24px; }
 #chips:empty { display:none; }
+.adspot { display:flex; align-items:center; justify-content:center; min-height:90px; background:var(--tile); color:var(--soft); font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; }
+.adspot[hidden] { display:none; }
+#adtop { margin-bottom:26px; }
+#grid .adspot { grid-column:1/-1; }
+.house { position:relative; display:flex; align-items:center; justify-content:center; gap:22px; width:100%; min-height:inherit; padding:14px 24px; text-decoration:none; text-transform:none; letter-spacing:0; }
+.house small { position:absolute; top:6px; right:10px; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; opacity:.75; }
+.house img { height:76px; width:auto; flex:none; }
+.house .words { display:grid; gap:2px; }
+.house strong { font-size:22px; font-weight:500; letter-spacing:.02em; }
+.house .words span { font-size:14.5px; }
+.house .go { flex:none; padding:10px 20px; border-radius:999px; color:#fff; font-size:14px; font-weight:500; }
+.house:hover .go { filter:brightness(.92); }
+.adspot:has(.house) { min-height:104px; }
 #taste { margin:-6px 0 24px; color:var(--soft); font-size:13.5px; line-height:1.5; }
 #taste:empty { display:none; }
 #taste button { padding:0; border:0; background:none; color:var(--ink); font-size:inherit; text-decoration:underline; text-underline-offset:4px; cursor:pointer; }
@@ -114,6 +127,11 @@ footer { border-top:1px solid var(--line); padding:28px 32px calc(44px + env(saf
   main,footer { padding-left:16px; padding-right:16px; }
   #genders { gap:20px; }
   #cats { padding:0 6px; }
+  #adtop { min-height:60px; margin-bottom:18px; } #grid .adspot { min-height:250px; }
+  #adtop:has(.house) { min-height:72px; } #adtop .house { gap:12px; padding:10px 12px; justify-content:flex-start; }
+  #adtop .house img { height:46px; } #adtop .house strong { font-size:16px; } #adtop .house .words span { font-size:12px; line-height:1.3; }
+  #adtop .house .go { display:none; }
+  #grid .house { flex-direction:column; gap:12px; text-align:center; } #grid .house img { height:110px; }
   #styles { gap:22px; padding:12px 14px; } #styles button { font-size:13px; letter-spacing:.14em; }
   .filters { display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; }
   #count { grid-column:1/-1; font-size:19px; }
@@ -140,6 +158,7 @@ footer { border-top:1px solid var(--line); padding:28px 32px calc(44px + env(saf
 <div id="styles" role="group" aria-label="Style"></div>
 <nav aria-label="Categories"><div class="wrap" id="cats"></div></nav>
 <main class="wrap">
+  <div id="adtop" class="adspot" hidden></div>
   <select id="style" hidden></select><select id="gender" hidden></select><select id="category" hidden></select>
   <div class="filters">
     <p id="count" aria-live="polite" tabindex="-1"></p>
@@ -230,6 +249,35 @@ function drawTaste() {
   };
   box.replaceChildren(`Showing more ${names.join(", ")} first, based on what you’ve looked at on this device. `, reset);
 }
+
+// Advertising spaces: one banner above the products and one after the fourth row of each page.
+// HOUSE_ADS are the owner's own brands: a picture, a few words and a link, with no tracking. They take turns in the spaces.
+// ADS is for an ad network later; until then a space with nothing to show stays hidden (?ads=preview shows it empty).
+const ADS = false, AD_AFTER = 12;
+const HOUSE_ADS = [
+  { name: "Bowl of Berries", line: "Heavyweight streetwear, served by the bowl.", button: "Shop the tee",
+    url: "https://bowlofberrys.com/", image: "https://bowlofberrys.com/cdn/shop/files/bob-berry-bowl.png?height=240",
+    back: "#d0e1fb", ink: "#141c5c", accent: "#dc2430" },
+];
+const adPreview = new URLSearchParams(location.search).get("ads") === "preview";
+const showAds = ADS || HOUSE_ADS.length > 0 || adPreview;
+let adTurn = Math.floor(Math.random() * (HOUSE_ADS.length || 1));
+function adSpot(box) {
+  box.hidden = false; box.classList.add("adspot");
+  const ad = HOUSE_ADS[adTurn++ % (HOUSE_ADS.length || 1)];
+  if (!ad) { box.setAttribute("aria-label", "Advertisement"); box.textContent = "Advertisement"; return box; }
+  const a = el("a", "house");
+  a.href = ad.url; a.target = "_blank"; a.rel = "noopener";
+  a.style.background = ad.back; a.style.color = ad.ink;
+  const img = el("img"); img.src = ad.image; img.alt = ""; img.loading = "lazy"; img.onerror = () => img.remove();
+  const words = el("span", "words");
+  words.append(el("strong", "", ad.name), el("span", "", ad.line));
+  const go = el("span", "go", ad.button); go.style.background = ad.accent;
+  a.append(el("small", "", "Advertisement"), img, words, go);
+  box.replaceChildren(a);
+  return box;
+}
+if (showAds) adSpot($("adtop"));
 
 function passes(d, skip) {
   const v = id => id === skip ? "" : $(id).value;
@@ -398,7 +446,9 @@ function card(d) {
 }
 
 function draw() {
-  $("grid").replaceChildren(...matches.slice((page - 1) * PAGE, page * PAGE).map(card));
+  const cards = matches.slice((page - 1) * PAGE, page * PAGE).map(card);
+  if (showAds && cards.length > AD_AFTER) cards.splice(AD_AFTER, 0, adSpot(el("div")));
+  $("grid").replaceChildren(...cards);
   const last = Math.ceil(matches.length / PAGE), parts = [];
   const button = (text, to, cls) => {
     const b = el("button", cls, text);
@@ -423,6 +473,7 @@ function saveAddress() {
   const p = new URLSearchParams();
   for (const id of FILTERS) if ($(id).value && !(id === "sort" && $(id).value === defaultSort())) p.set(id, $(id).value);
   if (picked.size) p.set("size", [...picked].join(","));
+  if (adPreview) p.set("ads", "preview");
   if (brands.size) p.set("store", [...brands].join(","));
   if (page > 1) p.set("page", page);
   history.replaceState(null, "", p.toString() ? "?" + p : location.pathname);
